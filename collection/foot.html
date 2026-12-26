@@ -1,0 +1,14 @@
+<section id="p-settings" class="wrap" hidden>
+<div class="head"><div><h1>Settings</h1></div></div>
+<div class="set"><h2>Insurance list</h2><p>A PDF of your pieces with photos, serial numbers and values, to give to your insurer. It leaves out where you keep things. It is your own record, not an appraisal.</p><div id="insure"></div></div>
+<div class="set"><h2>Stats</h2><div id="stats"></div></div>
+<div class="set"><h2>Privacy</h2><label class="flex" style="flex-wrap:nowrap"><input type="checkbox" id="hide"> Hide prices and values, for when you show someone your collection</label></div>
+<div class="set"><h2>Backup</h2>
+<p id="devSay">Everything you add stays on this device, photos included. Nobody else can see it, so back it up now and then.</p>
+<div class="flex"><button type="button" class="go" id="bkSave">Back up</button><button type="button" id="bkLoad">Import a backup</button></div>
+<input id="bkFile" type="file" accept=".json,application/json" hidden></div>
+<div class="set" id="sampleSet" hidden><h2>Sample collection</h2><p>Removing it takes out the sample pieces, sets, trip and history. Anything you added stays.</p>
+<div class="flex"><button type="button" id="unsample">Remove the sample collection</button></div></div>
+<div class="set"><h2>About</h2><p id="appState"></p></div>
+</section></main>
+<dialog id="dFile" class="nar" aria-labelledby="dFileT"><div class="pad"><h2 id="dFileT">Your file is ready</h2><p class="q" id="dFileN"></p><div class="flex"><button type="button" class="go" id="dFileGo">Save or share</button><button type="button" id="dFileNo">Cancel</button></div></div></dialog>

@@ -64,3 +64,14 @@ Changes made in the app stay on that device. When a new version brings a new sha
 `personal/` is a second app for one person managing their own clothes, served at `/my-closet/`. It has no clients, cart or invoices. It adds a Today screen, places, a wear history, planned days and most-worn stats. It borrows the photo tools, tags and outfit board from `studio/`, and has its own storage, offline copy and version number, so the two never affect each other.
 
 Run `node personal/build.mjs 1.1.1` to release a new version. After changing a shared file in `studio/`, build both. It starts empty; the sample closet is made from `closet/`, without clients.
+
+## My collection, the jewelry and bag version
+
+`collection/` is a third app, for one person's jewelry, watches and bags, served at `/my-collection/`. Each piece holds many photos (front, back, clasp, hallmark, inside, receipt), and there are metals, stones, bag styles, serial numbers, values, care history, sets, trips with a packing and coming-home checklist, loans and repairs, and an insurance list as a PDF.
+
+- `kinds.js`: the types, metals and stones, and the guesses read from a name or link.
+- `clear.js`: clears the gaps a cut-out leaves inside hoops, chains and handles.
+- `paper.js`: share pictures and the insurance PDF. Places are left out of both.
+- `sample.mjs`: the sample collection, with real store links and made-up history.
+
+It borrows the photo tools from `studio/` and the storage from `personal/`, under its own name. Run `node collection/build.mjs 1.0.1` to release a new version, and build it too after changing a shared file.

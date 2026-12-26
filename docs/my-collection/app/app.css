@@ -1,0 +1,10 @@
+@font-face{font-family:Jost;font-weight:400;font-display:swap;src:url(fonts/jost-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(fonts/jost-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Playfair Display";font-weight:400;font-display:swap;src:url(fonts/playfair-display-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Playfair Display";font-weight:400;font-style:italic;font-display:swap;src:url(fonts/playfair-display-latin-400-italic.woff2) format("woff2")}
+@media(max-width:700px){header{padding-top:env(safe-area-inset-top)}}
+#upBar{background:var(--navy);color:#fff}#upBar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-block:10px}#upBar span{flex:1 1 180px}
+#appUpdate{background:#fff;color:var(--navy);border-color:#fff}
+#dFile{height:auto;margin:auto}
+.set{padding:22px 0;border-top:1px solid var(--line);max-width:760px}.set h2{margin-bottom:8px}.set>p{color:var(--grey);max-width:60ch}.set>.flex{margin-top:14px}
+@media(max-width:700px){nav button{min-width:0;font-size:13px!important}}

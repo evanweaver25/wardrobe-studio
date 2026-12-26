@@ -42,7 +42,8 @@ nav button{font-size:14px;padding:4px 0;display:grid;justify-items:center;gap:1p
 <style>
 main{padding-top:clamp(22px,4vw,44px)}.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;margin-bottom:20px}.head p{color:var(--grey)}.head select{width:auto;border-radius:23px;padding:0 16px}.head>div{flex:1 1 150px}
 .bar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;margin-bottom:8px}.bar>*{flex:none}.bar select,.bar input{width:auto;border-radius:23px;padding:0 16px}.bar input{width:170px}
-.subs{margin-bottom:18px}.subs{gap:6px}.subs button{padding:0 12px;font-size:15px;border-color:var(--line);background:#fff}.subs button span{color:var(--grey);font-weight:400}.subs [aria-pressed=true],.chips [aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}.subs [aria-pressed=true] span{color:#fff}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border-color:var(--line);background:#fff;padding:0 16px}
+.subs{margin-bottom:18px}.subs{gap:6px}.subs button{padding:0 12px;font-size:15px;border-color:var(--line);background:#fff}.subs button span{color:var(--grey);font-weight:400}.subs [aria-pressed=true],.chips [aria-pressed=true],.bar .fb.on{background:var(--navy);border-color:var(--navy);color:#fff}.subs [aria-pressed=true] span{color:#fff}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button:not(.bare){border-color:var(--line);background:#fff;padding:0 14px;font-size:15px}.chips [aria-pressed=true]:not(.bare){background:var(--navy);border-color:var(--navy)}.chips [aria-pressed=mixed]{border:1.5px dashed var(--navy)!important}.chips button span{font-weight:400;opacity:.7}.bar .fb{border-color:var(--line);background:#fff;padding:0 16px}
+#pTagD{border-block:1px solid var(--line)}#pTagD summary{cursor:pointer;min-height:48px;padding:8px 0;display:flex;gap:12px;align-items:center;list-style:none}#pTagD summary::-webkit-details-marker{display:none}#pTagD summary::after{content:"+";font-size:24px;margin-left:auto;line-height:1}#pTagD[open] summary::after{content:"–"}#pTagB{display:grid;gap:14px;padding:4px 0 16px}#tBox{display:grid;gap:18px}
 .note{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--stone);padding:12px 16px;margin:10px 0}.note button{min-height:44px}
 .sec{padding-top:26px}.sec>h2{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}.sec>h2 span{font:400 16px Jost,sans-serif;color:var(--grey)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(165px,44%),1fr));gap:26px 14px}
@@ -109,6 +110,7 @@ dialog{border:0;padding:0;background:var(--paper);color:var(--navy);width:min(94
 <label>Brand<input id="fBrand" list="brands" autocomplete="off" placeholder="Optional"></label><datalist id="brands"></datalist>
 <div class="pair"><label>Price ($)<input id="fPrice" inputmode="decimal" autocomplete="off" placeholder="Optional"></label><label>Size<input id="fSize" autocomplete="off" placeholder="Optional"></label></div>
 <label id="pInL">Add to a client wardrobe<select id="fIn"></select></label>
+<details id="pTagD"><summary><span class="q sm">Tags</span><span id="pTagS"></span></summary><div id="pTagB"></div></details>
 <div id="pSubL" role="group" aria-label="Sub wardrobes" hidden><p class="q sm" style="margin-bottom:6px">Sub wardrobes</p><div class="chips" id="pSub"></div></div>
 <p class="q sm" id="pUse" hidden></p><a id="visit" class="sm" target="_blank" rel="noopener" hidden style="color:inherit">Open website</a>
 <button type="button" id="pCheck" hidden style="justify-self:start">Get store price</button>
@@ -129,6 +131,9 @@ dialog{border:0;padding:0;background:var(--paper);color:var(--navy);width:min(94
 <button type="button" class="bare del" id="wDel" hidden>Delete this wardrobe</button></form></dialog>
 
 <style>.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}.pick button{display:grid;align-content:start;border:1px solid transparent;border-radius:0;padding:0;position:relative;white-space:normal;font-size:14px;font-weight:400;line-height:1.25}.pick button.on{border-color:var(--navy)}.pick .ph{aspect-ratio:1}</style>
+<dialog id="dTags" class="nar" aria-labelledby="tT"><div class="pad"><h2 id="tT">Filters</h2><p class="q sm" id="tSay" hidden></p><div id="tBox"></div>
+<div class="foot"><button type="button" id="tNo" data-x>Cancel</button><button type="button" id="tClear">Clear</button><button type="button" class="go" id="tGo">Show pieces</button></div></div></dialog>
+
 <dialog id="dSub" aria-labelledby="sT"><form id="sForm" class="pad" novalidate><h2 id="sT">New sub wardrobe</h2>
 <label>Name<input id="sName" autocomplete="off" maxlength="40" placeholder="Winter, Beach, Date night"></label>
 <div class="bar" style="margin:4px 0 0"><input id="sFind" type="search" placeholder="Search" aria-label="Search pieces"><select id="sType" aria-label="Type"></select></div><p class="q sm" id="sN" role="status"></p><div class="pick" id="sGrid"></div>

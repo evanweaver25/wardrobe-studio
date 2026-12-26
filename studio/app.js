@@ -5,6 +5,7 @@ import{lookbook,boardImage,money}from'./lookbook.js';
 import{matchSize,soldOut,stores}from'./cart.js';
 import{canLook,lookup,changes}from'./price.js';
 import{invoice,tally,usd,AREAS}from'./invoice.js';
+import{GROUPS,guessTags,tagsOf}from'./tags.js';
 
 const $=i=>document.getElementById(i),hot=window.claude?.hot;
 const CATS=['Capsule','Everyday','Work','Evening','Travel','Seasonal','Photoshoot'];
@@ -12,7 +13,7 @@ const PACK=[[0,'No package'],[10,'Base, 8 to 10 looks'],[20,'Upgraded, 16 to 20 
 const HAVE=['To buy','Owned','Ordered','Delivered','Returning'],LSTAT=['Draft','Sent to client','Approved','Needs changes'];
 const NET=!!window.claude?.net;   // true only in the installed app: a page inside Claude cannot reach store websites
 const S={items:[],subs:[],wardrobes:[],looks:[],cart:[],settings:[]};let db=null,assets=null,dl=null,tab='wardrobe',open='',ready=false;
-const F={q:'',type:'',color:'',sort:'new',lw:'',cat:'',cw:'*',sub:''};   // sub: the sub wardrobe on show. Empty is the master wardrobe, which is where the app always opens
+const F={q:'',type:'',color:'',sort:'new',lw:'',cat:'',cw:'*',sub:'',tags:{dress:[],weather:[],material:[]}};   // sub: the sub wardrobe on show. Empty is the master wardrobe, which is where the app always opens
 let sel=null,msgT;
 const el=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p))if(v!=null&&v!==false){if(a=='class')e.className=v;else if(a=='text')e.textContent=v;else if(a.startsWith('on'))e[a]=v;else if(a=='style')e.style.cssText=v;else e.setAttribute(a,v===true?'':v)}e.append(...k.flat().filter(x=>x!=null&&x!==false));return e};
 const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(msgT);msgT=setTimeout(()=>$('msg').hidden=true,5000)};
@@ -67,8 +68,26 @@ function sections(list,extra){
 let view='grid';try{if(['side','rack'].includes(localStorage.wardrobeView))view='side'}catch{}   // 'rack' was saved by 1.4.0
 const setView=v=>{view=v;try{localStorage.wardrobeView=v}catch{}draw()};
 const lanes=list=>[el('div',{class:'wrap'},TYPES.map(t=>[t,list.filter(i=>i.type==t)]).filter(([,l])=>l.length).map(([t,l])=>el('div',{class:'sec lane '+t.toLowerCase()},el('h2',{},t,el('span',{text:l.length})),el('div',{class:'side',role:'group','aria-label':t},l.map(i=>tile(i))))))];
+/* ---------- tags ---------- */
+const words=i=>{const t=tagsOf(i);return[i.name,i.brand,i.type,color(i),...t.dress,...t.weather,...t.material].join(' ').toLowerCase()};
+const picked=()=>Object.values(F.tags).flat(),clearTags=()=>{for(const g in F.tags)F.tags[g]=[]};
+const tagged=i=>{const t=tagsOf(i);return Object.entries(F.tags).every(([g,w])=>!w.length||w.some(x=>t[g].includes(x)))};   // any of the choices in a group, but every group
+// One group of chips for each kind of tag. state(g,v) is true, false or 'mixed'; tap(g,v) changes it
+const tagChips=(box,state,tap,label=(g,v)=>v)=>{const paint=()=>box.replaceChildren(...Object.entries(GROUPS).map(([g,[name,vals]])=>{const l=vals.filter(v=>label(g,v));return l.length?el('div',{role:'group','aria-label':name},el('p',{class:'q sm',style:'margin-bottom:6px',text:name}),el('div',{class:'chips'},l.map(v=>el('button',{type:'button','aria-pressed':String(state(g,v)),onclick:e=>{tap(g,v);const at=[...box.querySelectorAll('button')].indexOf(e.currentTarget);paint();box.querySelectorAll('button')[at]?.focus()}},label(g,v))))):null}).filter(Boolean));paint()};
+const flip=(l,v)=>l.includes(v)?l.filter(x=>x!=v):[...l,v];
+function filterBy(){const here=()=>F.sub?inSub(byId('subs',F.sub)):S.items,n=(g,v)=>here().filter(i=>tagsOf(i)[g].includes(v)).length;
+  const done=()=>{const c=sift(here()).length;$('tGo').textContent=c?`Show ${n1(c,'piece')}`:'No pieces match';$('tClear').disabled=!picked().length};
+  const paint=()=>{tagChips($('tBox'),(g,v)=>F.tags[g].includes(v),(g,v)=>{F.tags[g]=flip(F.tags[g],v);draw();done()},(g,v)=>{const c=n(g,v);return c||F.tags[g].includes(v)?[v,' ',el('span',{text:c})]:null});done()};
+  $('tT').textContent='Filters';$('tSay').textContent='';$('tSay').hidden=true;$('tClear').hidden=false;$('tClear').onclick=()=>{clearTags();draw();paint()};$('tGo').onclick=()=>$('dTags').close();$('tNo').hidden=true;paint();$('dTags').showModal()}
+function tagPieces(ids){const l=ids.map(item).filter(Boolean),now=l.map(tagsOf),want={};   // only what is tapped changes
+  const state=(g,v)=>{const w=want[g+v];if(w!=null)return w;if(g=='dress'&&Object.keys(want).some(k=>k.startsWith('dress')&&want[k]))return false;const c=now.filter(t=>t[g].includes(v)).length;return c==l.length?true:c?'mixed':false};
+  $('tT').textContent=`Tag ${n1(l.length,'piece')}`;$('tSay').textContent='A dashed outline means only some of these pieces have it.';$('tSay').hidden=l.length<2;$('tClear').hidden=true;$('tNo').hidden=false;$('tGo').textContent='Save tags';
+  tagChips($('tBox'),state,(g,v)=>{const on=state(g,v)!==true;if(g=='dress')for(const k in want)if(k.startsWith('dress'))delete want[k];want[g+v]=on});
+  $('tGo').onclick=async()=>{$('tGo').disabled=true;try{for(const[k,it]of l.entries()){const d={};for(const[g,[,vals]]of Object.entries(GROUPS)){const hit=vals.filter(v=>want[g+v]!=null);if(!hit.length)continue;d[g]=g=='dress'?(hit.some(v=>want[g+v])?hit.filter(v=>want[g+v]):now[k][g].filter(v=>!hit.includes(v))):vals.filter(v=>want[g+v]??now[k][g].includes(v))}
+      if(Object.keys(d).length)await patch('items',it.id,d)}$('dTags').close();if(Object.keys(want).length)say(`Tags saved on ${n1(l.length,'piece')}.`)}catch(e){say(saveFail(e))}finally{$('tGo').disabled=false}};
+  $('dTags').showModal()}
 function sift(l){const q=F.q.toLowerCase();
-  return l.filter(i=>(!F.type||i.type==F.type)&&(!F.color||color(i)==F.color)&&(!q||[i.name,i.brand,i.type,color(i)].join(' ').toLowerCase().includes(q)))
+  return l.filter(i=>tagged(i)&&(!F.type||i.type==F.type)&&(!F.color||color(i)==F.color)&&(!q||words(i).includes(q)))
     .sort({new:(a,b)=>b.added-a.added,hi:(a,b)=>(b.price??-1)-(a.price??-1),lo:(a,b)=>(a.price??1e9)-(b.price??1e9),az:(a,b)=>a.name.localeCompare(b.name),un:(a,b)=>uses(a.id).length-uses(b.id).length||b.added-a.added}[F.sort])}
 function pickSel(label,list,val,go){const s=el('select',{'aria-label':label,onchange:e=>go(e.target.value)});opts(s,list,val);return s}
 
@@ -80,18 +99,19 @@ const subBar=()=>{const chip=(id,t,n)=>el('button',{'aria-pressed':String(F.sub=
 
 /* ---------- master wardrobe ---------- */
 function drawWardrobe(){
-  if(F.sub&&!byId('subs',F.sub))F.sub='';const p=$('p-wardrobe'),sub=byId('subs',F.sub),all=sub?inSub(sub):S.items;if(F.color&&!all.some(i=>color(i)==F.color))F.color='';if(F.type&&!all.some(i=>i.type==F.type))F.type='';const l=sift(all),tot=all.reduce((s,i)=>s+(i.price||0),0);
+  if(F.sub&&!byId('subs',F.sub))F.sub='';const p=$('p-wardrobe'),sub=byId('subs',F.sub),all=sub?inSub(sub):S.items;if(F.color&&!all.some(i=>color(i)==F.color))F.color='';if(F.type&&!all.some(i=>i.type==F.type))F.type='';const l=sift(all),tot=l.reduce((s,i)=>s+(i.price||0),0);
   if(!S.items.length){p.replaceChildren(el('div',{class:'wrap'},el('div',{class:'empty'},el('h1',{text:'Start the master wardrobe'}),el('p',{text:'Photograph a piece laid flat or on a hanger, or use a saved product photo. The background comes off on your device.'}),el('button',{class:'go',text:'Add the first piece',onclick:pickFile}))));return}
   const colors=[...new Set(all.map(color).filter(Boolean))].sort((a,b)=>Object.keys(COLORS).indexOf(a)-Object.keys(COLORS).indexOf(b));
   // names that say one thing while the type says another
   const odd=all.filter(i=>{const t=typeOf(i.name);return t&&t!=i.type&&!i.typeOk});
   const BARS='.bar,.side',slid=[...p.querySelectorAll(BARS)].map(b=>b.scrollLeft),focus=document.activeElement?.id=='q'?$('q').selectionStart:null;
   p.replaceChildren(el('div',{class:'wrap'},subBar(),
-    el('div',{class:'head'},el('div',{},el('h1',{},(sub?sub.name:'Master')+' ',sub&&/wardrobe$/i.test(sub.name)?null:el('em',{text:'wardrobe'})),el('p',{text:`${n1(all.length,'piece')}${tot?', '+money(tot)+' in total':''}`})),
-      el('span',{class:'flex push'},sub?el('button',{text:'Edit wardrobe',onclick:()=>editSub(sub)}):null,el('button',{text:sel?'Done selecting':'Select pieces',disabled:!all.length,onclick:()=>{sel=sel?null:new Set;draw()}}))),
-    !all.length?null:el('div',{class:'bar'},el('span',{class:'seg',role:'group','aria-label':'View'},[['grid','Grid view','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['side','Side scroll view','M4 5h9v14H4zM21 5h-4v14h4']].map(([v,t,d])=>{const b=el('button',{'aria-label':t,title:t,'aria-pressed':String(view==v),onclick:()=>setView(v)});b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;return b})),el('input',{id:'q',type:'search',placeholder:'Search','aria-label':'Search the wardrobe',value:F.q,oninput:e=>{F.q=e.target.value;draw()}}),
+    el('div',{class:'head'},el('div',{},el('h1',{},(sub?sub.name:'Master')+' ',sub&&/wardrobe$/i.test(sub.name)?null:el('em',{text:'wardrobe'})),el('p',{text:`${l.length<all.length?l.length+' of ':''}${n1(all.length,'piece')}${tot?', '+money(tot)+' in total':''}`})),
+      el('span',{class:'flex push'},sub?el('button',{text:'Edit wardrobe',onclick:()=>editSub(sub)}):null,sel&&l.length?el('button',{text:'Select all '+l.length,onclick:()=>{l.forEach(i=>sel.add(i.id));draw()}}):null,el('button',{text:sel?'Done selecting':'Select pieces',disabled:!all.length,onclick:()=>{sel=sel?null:new Set;draw()}}))),
+    !all.length?null:el('div',{class:'bar'},el('span',{class:'seg',role:'group','aria-label':'View'},[['grid','Grid view','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['side','Side scroll view','M4 5h9v14H4zM21 5h-4v14h4']].map(([v,t,d])=>{const b=el('button',{'aria-label':t,title:t,'aria-pressed':String(view==v),onclick:()=>setView(v)});b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;return b})),el('button',{class:'fb'+(picked().length?' on':''),onclick:filterBy},'Filters',picked().length?el('span',{text:' '+picked().length}):null),el('input',{id:'q',type:'search',placeholder:'Search','aria-label':'Search the wardrobe',value:F.q,oninput:e=>{F.q=e.target.value;draw()}}),
       pickSel('Type',[['','All types'],...TYPES.filter(t=>all.some(i=>i.type==t))],F.type,v=>{F.type=v;draw()}),pickSel('Color',[['','All colors'],...colors],F.color,v=>{F.color=v;draw()}),
       pickSel('Sort',[['new','Newest first'],['un','Least used in looks'],['hi','Price, high to low'],['lo','Price, low to high'],['az','Name, A to Z']],F.sort,v=>{F.sort=v;draw()})),
+    picked().length?el('div',{class:'chips',style:'margin:2px 0 10px'},Object.entries(F.tags).flatMap(([g,w])=>w.map(v=>el('button',{'aria-label':'Remove filter '+v,onclick:()=>{F.tags[g]=flip(w,v);draw()}},v+' ×'))),picked().length>1?el('button',{class:'bare',text:'Clear all',onclick:()=>{clearTags();draw()}}):null):null,
     odd.slice(0,1).map(i=>{const t=typeOf(i.name);return el('div',{class:'note'},el('span',{text:`“${i.name}” is filed under ${i.type}. Move it to ${t}?`}),el('span',{class:'flex push'},el('button',{class:'go',text:'Move to '+t,onclick:()=>patch('items',i.id,{type:t}).catch(e=>say(saveFail(e)))}),el('button',{text:'Keep',onclick:()=>patch('items',i.id,{typeOk:true}).catch(e=>say(saveFail(e)))})))})),
     ...(!all.length?[el('div',{class:'wrap'},el('div',{class:'empty'},el('h2',{text:'Nothing in here yet'}),el('p',{text:'Choose pieces from the master wardrobe. They stay in the master too.'}),el('button',{class:'go',text:'Choose pieces',onclick:()=>editSub(sub)})))]:l.length?view=='side'?lanes(l):sections(l):[el('div',{class:'wrap'},el('p',{class:'q',style:'padding:40px 0',text:'No pieces match. Clear the search or filters to see everything.'}))]));
   if(p.dataset.was==view+F.sub+l.length)p.querySelectorAll(BARS).forEach((b,i)=>b.scrollLeft=slid[i]||0);p.dataset.was=view+F.sub+l.length;
@@ -176,7 +196,7 @@ function draw(){
   const a=$('act');a.hidden=!(sel&&sel.size&&tab=='wardrobe');if(!a.hidden){const s=el('select',{'aria-label':'Add to wardrobe',style:'width:auto;max-width:190px;color:var(--navy);border-radius:23px',onchange:async e=>{const v=e.target.value,ids=[...sel];if(v=='+s'){e.target.value='';return editSub(null,ids)}if(v=='+w'){sel=null;return ward(null,ids)}
     const s=byId('subs',v);if(s){const add=ids.filter(i=>!s.pieces.includes(i));sel=null;await patch('subs',s.id,{pieces:[...s.pieces,...add]}).then(()=>say(add.length?`${n1(add.length,'piece')} added to ${s.name}.`:`Already in ${s.name}.`),e=>say(saveFail(e)));return draw()}
     const w=byId('wardrobes',v);if(!w)return;const add=[...sel].filter(i=>!w.pieces.some(p=>p.id==i)).map(id=>({id,s:'To buy'}));sel=null;await patch('wardrobes',w.id,{pieces:[...w.pieces,...add]}).then(()=>say(`${n1(add.length,'piece')} added to ${wname(w)}.`),e=>say(saveFail(e)));draw()}});s.append(new Option('Add to wardrobe',''),el('optgroup',{label:'Sub wardrobes'},subs().filter(x=>x.id!=F.sub).map(x=>new Option(x.name,x.id)),new Option('New sub wardrobe…','+s')),el('optgroup',{label:'Client wardrobes'},S.wardrobes.map(w=>new Option(wname(w),w.id)),new Option('New client wardrobe…','+w')));const from=byId('subs',F.sub);
-    a.replaceChildren(el('div',{class:'flex'},el('span',{text:sel.size+' selected'}),el('span',{class:'flex push'},s,from?el('button',{text:'Remove from '+from.name,onclick:()=>{const ids=[...sel];sel=null;patch('subs',from.id,{pieces:from.pieces.filter(i=>!ids.includes(i))}).then(()=>say(`${n1(ids.length,'piece')} removed from ${from.name}. Still in the master wardrobe.`),e=>say(saveFail(e))).then(draw)}}):null,el('button',{text:'Add to cart',onclick:()=>{const ids=[...sel];sel=null;addCart(ids).then(draw)}}),el('button',{class:'go',text:'Make a look',onclick:()=>{const ids=[...sel];sel=null;draw();editLook(null,{ids})}}))))}}
+    a.replaceChildren(el('div',{class:'flex'},el('span',{text:sel.size+' selected'}),el('span',{class:'flex push'},s,from?el('button',{text:'Remove from '+from.name,onclick:()=>{const ids=[...sel];sel=null;patch('subs',from.id,{pieces:from.pieces.filter(i=>!ids.includes(i))}).then(()=>say(`${n1(ids.length,'piece')} removed from ${from.name}. Still in the master wardrobe.`),e=>say(saveFail(e))).then(draw)}}):null,el('button',{text:'Tags',onclick:()=>tagPieces([...sel])}),el('button',{text:'Add to cart',onclick:()=>{const ids=[...sel];sel=null;addCart(ids).then(draw)}}),el('button',{class:'go',text:'Make a look',onclick:()=>{const ids=[...sel];sel=null;draw();editLook(null,{ids})}}))))}}
 const go=t=>{if(t==tab&&t=='clients')open='';if(t==tab&&t=='wardrobe')F.sub='';tab=t;sel=null;if(location.hash!='#'+t)history.replaceState(null,'','#'+t);draw();scrollTo(0,0)};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 const fromHash=()=>{const t=location.hash.slice(1);if(['wardrobe','looks','clients','cart'].includes(t)&&t!=tab){tab=t;draw()}};fromHash();addEventListener('hashchange',fromHash);
@@ -203,7 +223,8 @@ const visit=()=>{const u=web($('fLink').value);$('visit').hidden=!u;$('pCheck').
 $('fLink').oninput=()=>{visit();const g=fromLink($('fLink').value);if(!g)return;
   const a=[guess('fName',g.name)&&'name',guess('fBrand',g.brand)&&'brand',guess('fType',g.type)&&'type',guess('fColor',colorOf(g.name))&&'color'].filter(Boolean);if(a.length)hint(`Read the ${new Intl.ListFormat('en').format(a)} from the link. Check before saving.`);
   clearTimeout(lookT);if(NET&&canLook($('fLink').value))lookT=setTimeout(()=>ask(false),500)};
-let lookT,found=null,pSubs=new Set;
+let lookT,found=null,pSubs=new Set,pTags={};   // pTags holds only the groups set by hand
+
 // The store's own answer beats a guess, but never what was typed by hand
 async function ask(force){const l=web($('fLink').value);if(!canLook(l))return;const my=job;$('pCheck').disabled=true;hint('Asking the store for the price…');
   try{const r=await lookup(l);if(my!=job||web($('fLink').value)!=l)return;found={link:l,...r};const usdOk=r.cur=='USD',own=cur?.link==l?changes(cur,r).price:r.price,a=[];
@@ -212,6 +233,9 @@ async function ask(force){const l=web($('fLink').value);if(!canLook(l))return;co
   catch{if(my==job)hint('This store does not share its price with apps. Open the website and type it in.')}finally{if(my==job)$('pCheck').disabled=false}}
 $('pCheck').onclick=()=>ask(true);
 $('fName').addEventListener('change',()=>{guess('fType',typeOf($('fName').value))});
+const nowTags=()=>({...guessTags($('fType').value,$('fName').value.trim()),...pTags});
+function showTags(){const t=nowTags(),l=Object.values(t).flat();$('pTagS').textContent=l.length?l.join(', '):'None yet';tagChips($('pTagB'),(g,v)=>nowTags()[g].includes(v),(g,v)=>{const c=nowTags()[g];pTags[g]=g=='dress'?(c.includes(v)?[]:[v]):GROUPS[g][1].filter(x=>flip(c,v).includes(x));$('pTagS').textContent=Object.values(nowTags()).flat().join(', ')||'None yet'})}
+$('pTagD').ontoggle=()=>{if($('pTagD').open)showTags()};$('fName').addEventListener('change',showTags);$('fType').addEventListener('change',showTags);
 function piece(it){
   cur=it;job++;found=null;clearTimeout(lookT);$('pCheck').disabled=false;err('pErr');busy();hint();undo=[];tool='';orig=false;mask=null;touched=new Set(it?['fName','fType','fColor','fBrand']:[]);marks();unsure($('pDel'));const old=!!it;
   $('pT').textContent=old?'Edit piece':queue.length?`New piece, ${queue.length} more after this`:'New piece';$('pCancel').textContent=!old&&queue.length?'Skip':'Cancel';$('pSave').disabled=!old;
@@ -219,6 +243,7 @@ function piece(it){
   $('brands').replaceChildren(...[...new Set(S.items.map(i=>i.brand).filter(Boolean))].sort().map(b=>new Option(b)));
   $('fName').value=it?.name||'';$('fType').value=it?.type||'';$('fColor').value=it?color(it):'';$('fBrand').value=it?.brand||'';$('fPrice').value=it?.price??'';$('fSize').value=it?.size||'';$('fLink').value=it?.link||'';visit();
   $('pCart').hidden=!old;$('pInL').hidden=old||!S.wardrobes.length;opts($('fIn'),[['','Master wardrobe only'],...S.wardrobes.map(w=>[w.id,wname(w)])],tab=='clients'?open:'');
+  pTags=Object.fromEntries(Object.keys(GROUPS).filter(g=>it?.[g]).map(g=>[g,it[g]]));$('pTagD').open=false;showTags();
   pSubs=new Set(old?S.subs.filter(s=>s.pieces.includes(it.id)).map(s=>s.id):tab=='wardrobe'&&F.sub?[F.sub]:[]);$('pSubL').hidden=!S.subs.length;$('pSub').replaceChildren(...subs().map(s=>el('button',{type:'button','aria-pressed':String(pSubs.has(s.id)),text:s.name,onclick:e=>{pSubs.has(s.id)?pSubs.delete(s.id):pSubs.add(s.id);e.currentTarget.ariaPressed=pSubs.has(s.id)}})));
   const u=old?uses(it.id):[],ws=old?S.wardrobes.filter(w=>w.pieces.some(p=>p.id==it.id)):[];$('pUse').hidden=!old;$('pUse').textContent=old?[u.length?`In ${n1(u.length,'look')}`:'Not in a look yet',ws.length?`in ${ws.map(wname).join('; ')}`:''].filter(Boolean).join(', ')+(u.length&&it.price?`. ${money(Math.round(it.price/u.length))} per look.`:'.'):'';
   if(!$('dPiece').open)$('dPiece').showModal();$('dPiece').scrollTop=0}
@@ -249,7 +274,7 @@ $('pCancel').onclick=()=>cur?$('dPiece').close():next();$('dPiece').onclose=()=>
 $('pForm').onsubmit=async e=>{
   e.preventDefault();err('pErr');const pr=price($('fPrice').value),lk=web($('fLink').value),bad=(t,i)=>{err('pErr',t);$(i).focus()};
   if(!$('fType').value)return bad('Choose a type so the piece lands in the right section.','fType');if(Number.isNaN(pr))return bad('Enter the price as a number, such as 49.99.','fPrice');if($('fLink').value.trim()&&!lk)return bad('That link does not look like a website. Paste the full address from your browser.','fLink');
-  const f={link:lk,name:$('fName').value.trim()||$('fType').value,type:$('fType').value,color:$('fColor').value,brand:$('fBrand').value.trim(),price:pr,size:$('fSize').value.trim()},it=cur,my=job,want=new Set(pSubs),file=async id=>{for(const s of S.subs)if(want.has(s.id)!=s.pieces.includes(id))await patch('subs',s.id,{pieces:want.has(s.id)?[...s.pieces,id]:s.pieces.filter(p=>p!=id)})};
+  const f={link:lk,name:$('fName').value.trim()||$('fType').value,type:$('fType').value,color:$('fColor').value,brand:$('fBrand').value.trim(),price:pr,size:$('fSize').value.trim(),...pTags},it=cur,my=job,want=new Set(pSubs),file=async id=>{for(const s of S.subs)if(want.has(s.id)!=s.pieces.includes(id))await patch('subs',s.id,{pieces:want.has(s.id)?[...s.pieces,id]:s.pieces.filter(p=>p!=id)})};
   if(found?.link==lk&&found.cur=='USD')Object.assign(f,{...changes(it?.link==lk?it:{},found),price:pr});else if(it&&it.link!=lk)f.variants=[];$('pSave').disabled=true;
   try{
     if(it){await patch('items',it.id,{...f,typeOk:it.typeOk||f.type==it.type&&!!typeOf(f.name)&&typeOf(f.name)!=f.type});await file(it.id)}
@@ -275,7 +300,7 @@ $('wForm').onsubmit=async e=>{e.preventDefault();const b=price($('wBudget').valu
   try{if(curW)await patch('wardrobes',curW.id,d);else{const id=newId();await put('wardrobes',id,{...d,pieces:withIds.map(i=>({id:i,s:'To buy'})),added:Date.now()});open=id;go('clients');open=id;draw()}$('dWard').close()}catch(x){err('wErr',saveFail(x))}};
 $('wDel').onclick=async()=>{const w=curW;if(!sure($('wDel'),'Looks and pieces are kept. Tap again to delete'))return;try{for(const l of looksOf(w))await patch('looks',l.id,{wardrobe:''});await drop('wardrobes',w.id);open='';$('dWard').close();draw()}catch(x){err('wErr',saveFail(x))}};
 let kW,kSet;function choose(w){kW=w;kSet=new Set;$('kFind').value='';opts($('kType'),[['','All types'],...TYPES]);$('kT').textContent='Add pieces to '+w.name;pickGrid();$('dPick').showModal()}
-function pickGrid(){const q=$('kFind').value.toLowerCase(),t=$('kType').value,l=S.items.filter(i=>!kW.pieces.some(p=>p.id==i.id)&&(!t||i.type==t)&&(!q||[i.name,i.brand,color(i)].join(' ').toLowerCase().includes(q))).sort((a,b)=>TYPES.indexOf(a.type)-TYPES.indexOf(b.type));
+function pickGrid(){const q=$('kFind').value.toLowerCase(),t=$('kType').value,l=S.items.filter(i=>!kW.pieces.some(p=>p.id==i.id)&&(!t||i.type==t)&&(!q||words(i).includes(q))).sort((a,b)=>TYPES.indexOf(a.type)-TYPES.indexOf(b.type));
   $('kGrid').replaceChildren(...l.length?l.map(i=>el('button',{type:'button',class:kSet.has(i.id)?'on':'','aria-pressed':String(kSet.has(i.id)),onclick:()=>{kSet.has(i.id)?kSet.delete(i.id):kSet.add(i.id);pickGrid()}},el('span',{class:'ph'},el('img',{src:src(i),alt:''})),el('span',{class:'tick'}),i.name)):[el('p',{class:'q',text:'Every matching piece is already in this wardrobe.'})]);$('kGo').textContent=kSet.size?`Add ${n1(kSet.size,'piece')}`:'Add';$('kGo').disabled=!kSet.size}
 $('kFind').oninput=$('kType').onchange=pickGrid;$('kGo').onclick=async()=>{const w=byId('wardrobes',kW.id);try{await patch('wardrobes',w.id,{pieces:[...w.pieces,...[...kSet].map(id=>({id,s:'To buy'}))]});$('dPick').close()}catch(x){say(saveFail(x))}};
 
@@ -283,11 +308,11 @@ $('kFind').oninput=$('kType').onchange=pickGrid;$('kGo').onclick=async()=>{const
 let sW=null,sSet=new Set,sFirst=new Set;
 function editSub(s,ids){sW=s;sSet=new Set(ids||(s?inSub(s).map(i=>i.id):[]));sFirst=new Set(sSet);err('sErr');unsure($('sDel'));$('sT').textContent=s?'Edit sub wardrobe':'New sub wardrobe';$('sName').value=s?.name||'';$('sFind').value='';opts($('sType'),[['','All types'],...TYPES.filter(t=>S.items.some(i=>i.type==t))]);$('sDel').hidden=!s;subGrid();$('dSub').showModal();$('dSub').scrollTop=0}
 const subCount=()=>{$('sN').textContent=sSet.size?n1(sSet.size,'piece')+' chosen':'Tap the pieces that belong in it'};
-function subGrid(){const q=$('sFind').value.toLowerCase(),t=$('sType').value,l=S.items.filter(i=>(!t||i.type==t)&&(!q||[i.name,i.brand,i.type,color(i)].join(' ').toLowerCase().includes(q))).sort((a,b)=>sFirst.has(b.id)-sFirst.has(a.id)||TYPES.indexOf(a.type)-TYPES.indexOf(b.type));subCount();
+function subGrid(){const q=$('sFind').value.toLowerCase(),t=$('sType').value,l=S.items.filter(i=>(!t||i.type==t)&&(!q||words(i).includes(q))).sort((a,b)=>sFirst.has(b.id)-sFirst.has(a.id)||TYPES.indexOf(a.type)-TYPES.indexOf(b.type));subCount();
   $('sGrid').replaceChildren(...l.length?l.map(i=>el('button',{type:'button',class:sSet.has(i.id)?'on':'','aria-pressed':String(sSet.has(i.id)),onclick:e=>{const on=!sSet.has(i.id),b=e.currentTarget;on?sSet.add(i.id):sSet.delete(i.id);b.classList.toggle('on',on);b.ariaPressed=on;subCount()}},el('span',{class:'ph'},el('img',{src:src(i),alt:''})),el('span',{class:'tick'}),i.name)):[el('p',{class:'q',text:'No pieces match.'})])}
 $('sFind').oninput=$('sType').onchange=subGrid;$('sFind').onkeydown=e=>{if(e.key=='Enter')e.preventDefault()};
 $('sForm').onsubmit=async e=>{e.preventDefault();const name=$('sName').value.trim(),same=S.subs.some(s=>s.id!=sW?.id&&s.name.toLowerCase()==name.toLowerCase());if(!name||same||name.toLowerCase()=='master'){err('sErr',!name?'Give it a name, such as Winter or Beach.':'There is already a wardrobe with that name.');$('sName').focus();return}
-  const d={name,pieces:[...sSet]},id=sW?.id||newId();try{await(sW?patch('subs',id,d):put('subs',id,{...d,added:Date.now()}));$('dSub').close();tab='wardrobe';if(!sW)Object.assign(F,{q:'',type:'',color:''});setSub(id);scrollTo(0,0)}catch(x){err('sErr',saveFail(x))}};
+  const d={name,pieces:[...sSet]},id=sW?.id||newId();try{await(sW?patch('subs',id,d):put('subs',id,{...d,added:Date.now()}));$('dSub').close();tab='wardrobe';if(!sW){Object.assign(F,{q:'',type:'',color:''});clearTags()}setSub(id);scrollTo(0,0)}catch(x){err('sErr',saveFail(x))}};
 $('sDel').onclick=async()=>{const s=sW;if(!sure($('sDel'),'The pieces are kept. Tap again to delete'))return;try{await drop('subs',s.id);$('dSub').close();setSub('')}catch(x){err('sErr',saveFail(x))}};
 
 /* ---------- outfit board ---------- */
@@ -314,7 +339,9 @@ function toggle(id){snap();const x=$('bStrip').scrollLeft;L.pieces=L.pieces.some
 // Colors that sit well together: neutrals go with everything, at most one strong color, some contrast
 function harmony(l){let s=0;const c=l.map(color),bold=new Set(c.filter(x=>x&&!NEUTRAL.has(x)));s-=Math.max(0,bold.size-1)*3;
   const t=l.find(i=>i.type=='Tops'),b=l.find(i=>i.type=='Bottoms'),o=l.find(i=>i.type=='Outerwear');if(t&&b)s+=color(t)==color(b)?-1.5:1;if(o&&t)s+=color(o)==color(t)?-1.5:.8;if(o&&b&&color(o)==color(b)&&color(o)!='Navy')s-=.6;
-  const dark=x=>['Black','Charcoal','Navy','Brown','Burgundy'].includes(x);if(t&&b&&dark(color(t))!=dark(color(b)))s+=.8;if(c.includes('Brown')&&c.includes('Black'))s-=.8;for(const i of l)s-=uses(i.id).length*.25;return s}
+  const dark=x=>['Black','Charcoal','Navy','Brown','Burgundy'].includes(x);if(t&&b&&dark(color(t))!=dark(color(b)))s+=.8;if(c.includes('Brown')&&c.includes('Black'))s-=.8;for(const i of l)s-=uses(i.id).length*.25;
+  const g=l.map(tagsOf),lv=g.flatMap(x=>x.dress.map(d=>GROUPS.dress[1].indexOf(d))),wx=g.map(x=>x.weather).filter(x=>x.length);   // keep to one level of dress, and pieces that suit the same day
+  if(lv.length)s-=Math.max(0,Math.max(...lv)-Math.min(...lv)-1)*3;if(wx.length>1&&!GROUPS.weather[1].some(w=>wx.every(x=>x.includes(w))))s-=2;return s}
 function suggest(){
   const p=pool(),of=t=>p.filter(i=>i.type==t),R=Math.random,auto=L.auto,base=auto?[]:L.pieces.map(q=>item(q.id));
   const need=t=>!base.some(i=>i.type==t)&&of(t).length,one=t=>of(t)[R()*of(t).length|0];let best=null,top=-1/0;

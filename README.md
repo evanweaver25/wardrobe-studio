@@ -44,6 +44,10 @@ This repo is public, so `share.mjs` removes the name, sizes, budget and brief of
 
 Changes made in the app stay on that device. When a new version brings a new shared closet, anything the device has not changed is updated and its own changes are kept. **Reset to shared closet** drops them.
 
+## Tags
+
+`tags.js` works out how dressy a piece is, the weather it suits and its material from the name and type. A tag set by hand is saved on the piece and always wins.
+
 ## Prices and invoices
 
 - `price.js` reads the current price, sizes and stock from Shopify stores, straight from the phone. Stores that do not share prices need them typed in.

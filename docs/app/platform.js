@@ -5,13 +5,14 @@
 (() => {
   if (window.claude?.use) return;
   const $ = id => document.getElementById(id);
-  const COLS = ['items', 'wardrobes', 'looks', 'cart'];
+  const COLS = ['items', 'wardrobes', 'looks', 'cart', 'settings'];
+  const VERSION = '1.1.0';
   const clone = v => JSON.parse(JSON.stringify(v));
 
   /* ---------- IndexedDB ---------- */
   const opened = new Promise((ok, no) => {
-    const r = indexedDB.open('wardrobe-studio', 1);
-    r.onupgradeneeded = () => { for (const s of [...COLS, 'photos']) r.result.createObjectStore(s); };
+    const r = indexedDB.open('wardrobe-studio', 2);
+    r.onupgradeneeded = () => { for (const s of [...COLS, 'photos']) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s); };
     r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
   });
   const tx = async (stores, mode, work) => {
@@ -88,7 +89,7 @@
     try { await navigator.share({ files: [f] }); }
     catch (e) { if (e.name == 'AbortError') throw Error('cancelled'); return askTap(f); }
   } };
-  window.claude = { use: async n => ({ db, assets, downloads })[n] || null };
+  window.claude = { net: true, use: async n => ({ db, assets, downloads })[n] || null };
 
   /* ---------- backup and restore ---------- */
   const say = t => { $('devSay').textContent = t; };
@@ -134,5 +135,36 @@
     });
     addEventListener('appinstalled', () => $('inst').hidden = true);
   } else navigator.storage?.persist?.();
-  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(console.error));
+
+  /* ---------- offline and updates, the same way Pocket Bowl does it ----------
+     A new version downloads whole in the background and waits. It takes over only when Update now is tapped,
+     or the next time the app is opened after being fully closed. */
+  let reg = null, switching = false, sure = false;
+  const state = t => { $('appState').textContent = 'Version ' + VERSION + '. ' + t; };
+  const offer = () => { $('upBar').hidden = false; $('upSay').textContent = 'New version ready'; state('A new version is ready.'); };
+  $('appUpdate').onclick = () => {
+    if (document.querySelector('dialog[open]') && !sure) { sure = true; $('upSay').textContent = 'This closes what you have open. Tap again.'; return; }
+    if (!reg?.waiting) return location.reload();
+    switching = true; $('appUpdate').disabled = true; $('upSay').textContent = 'Updating…'; reg.waiting.postMessage('take over');
+  };
+  function follow(w) {
+    if (!w) return; const first = !navigator.serviceWorker.controller;
+    if (first) state('Saving for offline…');
+    w.addEventListener('statechange', () => {
+      if (w.state == 'installed' && !first) offer();
+      if (w.state == 'activated' && first) state('Ready offline.');
+      if (w.state == 'redundant' && first) state('The offline copy did not finish. Reopen with a signal.');
+    });
+  }
+  async function offline() {
+    const sw = navigator.serviceWorker; if (!sw) return state('This browser has no offline mode.');
+    state(sw.controller ? 'Ready offline.' : 'Saving for offline…');
+    sw.addEventListener('controllerchange', () => switching && location.reload());
+    try { reg = await sw.register('sw.js', { updateViaCache: 'none' }); }
+    catch { if (!sw.controller) state('The offline copy did not finish. Reopen with a signal.'); return; }
+    reg.addEventListener('updatefound', () => follow(reg.installing));
+    if (reg.waiting && sw.controller) offer(); else if (reg.installing) follow(reg.installing); else if (reg.active) state('Ready offline.');
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });   // left open in the background
+  }
+  offline();
 })();

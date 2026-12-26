@@ -1,5 +1,5 @@
 // Everything that looks at a photo. It all runs on this device: no server, no tokens.
-const ORT='./ort.mjs';
+const ORT='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.bundle.min.mjs';
 export const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:Math.max(1,Math.round(w)),height:Math.max(1,Math.round(h))});
 export const ctx=c=>c.getContext('2d',{willReadFrequently:true});
 

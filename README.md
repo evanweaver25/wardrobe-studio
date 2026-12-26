@@ -2,19 +2,29 @@
 
 A wardrobe app for stylists, with The High Profile branding. Photograph a piece, the background comes off on the device, then build client wardrobes, lay out looks, export a lookbook PDF and fill store carts.
 
-There is no build step, account, server or paid AI. It is a static site that installs to a phone's home screen and works offline.
+There is no account, server or paid AI. It is a static site that installs to a phone's home screen and works offline.
 
-## Run it
+## Layout
+
+- `studio/`: the app itself. The same files run as a page inside Claude.
+- `app/`: only for the installable app: storage, icons, fonts, offline worker and the update button.
+- `build.mjs`: puts the two together into `docs/`, which GitHub Pages serves (Settings, Pages, branch `main`, folder `/docs`).
+
+## Releasing a change
 
 ```sh
-python3 -m http.server 8000
+node build.mjs 1.1.1   # a new version number; then commit everything, docs/ included, and push
 ```
 
-Open http://localhost:8000. Installing and offline use need `https` or `localhost`.
+Phones notice the new version the next time the app is opened with a signal, download it in the background and show **Update now**.
 
-## Host it
+## Run it here
 
-Serve this folder as it is from any static host with https: GitHub Pages (deploy from the `main` branch, root folder), Cloudflare Pages, Netlify or your own server. All paths are relative, so a subfolder works.
+```sh
+node build.mjs && python3 -m http.server 8000 -d docs
+```
+
+Then open http://localhost:8000. Installing and offline use need `https` or `localhost`.
 
 ## Put it on a home screen
 
@@ -25,20 +35,10 @@ Serve this folder as it is from any static host with https: GitHub Pages (deploy
 
 Pieces, clients, looks and photos stay in the browser's storage on that device. They do not sync, and nothing personal belongs in this repo. Use **Back up** and **Restore a backup** at the bottom of every page to move or protect them. A backup includes client names and sizes, so keep it private.
 
-## Files
+## Prices and invoices
 
-| File | What it does |
-| --- | --- |
-| `index.html` | Markup and styles |
-| `app.js` | Screens and forms |
-| `platform.js` | Storage, file saving, backup and install prompt outside Claude |
-| `sw.js` | Offline support |
-| `vision.js` | Background removal, color and type guesses, all on the device |
-| `board.js` | Outfit layout without overlaps |
-| `cart.js`, `link.js`, `lookbook.js` | Store carts, product link guesses, lookbook PDF |
-| `cutout.onnx`, `type.onnx`, `ort.wasm`, `ort.mjs`, `ort-wasm-simd-threaded.mjs` | On-device models and their runtime |
-
-After replacing a model, font or icon, raise `BIG` in `sw.js` so installed copies fetch it.
+- `price.js` reads the current price, sizes and stock from Shopify stores, straight from the phone. Stores that do not share prices need them typed in.
+- `invoice.js` turns the cart into an invoice or receipt PDF. New York rates are in `AREAS`; check them against Publications 718 and 718-C when the state changes them.
 
 ## Third-party parts
 

@@ -3,12 +3,15 @@ import{TYPES,web,typeOf,fromLink,colorOf}from'./link.js';
 import{arrange,settle,overlaps,W as BW,H as BH}from'./board.js';
 import{lookbook,boardImage,money}from'./lookbook.js';
 import{matchSize,soldOut,stores}from'./cart.js';
+import{canLook,lookup,changes}from'./price.js';
+import{invoice,tally,usd,AREAS}from'./invoice.js';
 
 const $=i=>document.getElementById(i),hot=window.claude?.hot;
 const CATS=['Capsule','Everyday','Work','Evening','Travel','Seasonal','Photoshoot'];
 const PACK=[[0,'No package'],[10,'Base, 8 to 10 looks'],[20,'Upgraded, 16 to 20 looks'],[25,'White Glove, up to 25 looks']];
 const HAVE=['To buy','Owned','Ordered','Delivered','Returning'],LSTAT=['Draft','Sent to client','Approved','Needs changes'];
-const S={items:[],wardrobes:[],looks:[],cart:[]};let db=null,assets=null,dl=null,tab='wardrobe',open='',ready=false;
+const NET=!!window.claude?.net;   // true only in the installed app: a page inside Claude cannot reach store websites
+const S={items:[],wardrobes:[],looks:[],cart:[],settings:[]};let db=null,assets=null,dl=null,tab='wardrobe',open='',ready=false;
 const F={q:'',type:'',color:'',sort:'new',lw:'',cat:'',cw:'*'};let sel=null,msgT;
 const el=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p))if(v!=null&&v!==false){if(a=='class')e.className=v;else if(a=='text')e.textContent=v;else if(a.startsWith('on'))e[a]=v;else if(a=='style')e.style.cssText=v;else e.setAttribute(a,v===true?'':v)}e.append(...k.flat().filter(x=>x!=null&&x!==false));return e};
 const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(msgT);msgT=setTimeout(()=>$('msg').hidden=true,5000)};
@@ -30,7 +33,7 @@ const saveFail=e=>'That did not save. '+(e?.code=='invalid_argument'||e?.message
   for(const c of Object.keys(S))db.collection(c).onSnapshot(s=>{
     if(s.docs.length||!s.metadata?.fromCache)got.add(c);
     S[c]=s.docs.map(d=>({...d.data(),id:d.id}));if(c=='looks')S.looks=S.looks.map(l=>({...l,pieces:l.pieces.map(p=>({...p,r:0}))}));   // looks saved with a tilt open straight
-    if(got.has('items')||got.size==4){ready=true;clearTimeout(slow)}
+    if(got.has('items')||got.size==Object.keys(S).length){ready=true;clearTimeout(slow)}
     if(c=='items')measure();draw();resume()
   },()=>{clearTimeout(slow);if(!ready)$('load').textContent='The wardrobe could not be loaded. Reopen the page to try again.';else say('Live updates stopped. Reopen the page to refresh.')})
 })();
@@ -142,11 +145,15 @@ function drawCart(){
         out?el('span',{class:'sm err',text:'Sold out in this size when last checked. The store may have restocked.'}):null,
         !c.code&&web(c.it.link)?el('a',{class:'sm',href:web(c.it.link),target:'_blank',rel:'noopener',text:v?.length?'Choose a size above, or open the store page':'Add this one on the store page'}):null))};
   p.replaceChildren(el('div',{class:'head'},el('div',{},el('h1',{text:'Cart'}),el('p',{text:l.length?`${n1(pcs,'piece')} from ${n1(g.length,'store')}, ${money(g.reduce((s,x)=>s+x.total,0))} before shipping and tax`:'One list across every store'})),ws.length>1?el('span',{class:'push'},pickSel('Cart for',[['*','Everyone'],...ws.map(w=>[w,w?wname(byId('wardrobes',w)):'No client'])],F.cw,v=>{F.cw=v;draw()})):null),
-    ...(l.length?[el('p',{class:'q',style:'max-width:64ch',text:'Each store opens with the pieces and sizes already in its cart. You review and pay there. Nothing is bought or charged in this app.'}),
+    ...(l.length?[el('div',{class:'flex',style:'margin-bottom:14px'},el('button',{class:'go',text:'Create invoice',onclick:()=>bill()}),NET?el('button',{text:'Refresh prices',onclick:e=>refresh(l,e.target)}):null,seen(l)?el('span',{class:'sm q',text:'Prices checked '+new Date(seen(l)).toLocaleDateString('en-US',{month:'short',day:'numeric'})}):null),el('p',{class:'q',style:'max-width:64ch',text:'Each store opens with the pieces and sizes already in its cart. You review and pay there. Nothing is bought or charged in this app.'}),
       ...g.map(s=>el('section',{class:'store'},el('div',{class:'flex'},el('h2',{text:s.name}),el('span',{class:'push',text:money(s.total)})),el('ul',{},s.lines.map(row)),
         el('div',{class:'flex'},s.url?el('a',{class:'btn go',href:s.url,target:'_blank',rel:'noopener',text:`Open filled cart (${s.ready})`}):null,s.host?el('button',{text:'Mark as ordered',onclick:e=>sure(e.target,'Tap again once you have paid')&&ordered(s)}):null,
           s.url&&s.ready<s.lines.length?el('span',{class:'sm q',text:`${n1(s.lines.length-s.ready,'piece')} still to add by hand`}):null)))]
       :[el('div',{class:'empty'},el('h2',{text:'The cart is empty'}),el('p',{text:'Add a whole look, everything a client still needs to buy, or single pieces from the wardrobe.'}),el('button',{class:'go',text:'Choose pieces',onclick:()=>{go('wardrobe');sel=new Set;draw()}}))]))}
+const seen=l=>{const c=l.map(x=>x.it.checked).filter(Boolean);return c.length==l.length?Math.min(...c):0};
+async function refresh(l,b){const its=[...new Set(l.map(x=>x.it.id))].map(item).filter(Boolean);b.disabled=true;let up=[],miss=[];
+  for(const[i,it]of its.entries()){b.textContent=`Checking ${i+1} of ${its.length}`;try{if(!canLook(it.link))throw 0;const d=changes(it,await lookup(it.link));if(d.price!=null&&d.price!=it.price)up.push(`${it.name} is now ${money(d.price)}`);await patch('items',it.id,d)}catch{miss.push(it.name)}}
+  say([up.length?up.slice(0,2).join('. ')+(up.length>2?`, and ${up.length-2} more changed`:''):miss.length<its.length?'Prices are up to date':'',miss.length?`${n1(miss.length,'piece')} could not be checked`:''].filter(Boolean).join('. ')+'.');draw()}
 async function ordered(s){try{for(const w of new Set(s.lines.map(l=>l.wardrobe).filter(Boolean))){const d=byId('wardrobes',w),ids=s.lines.filter(l=>l.wardrobe==w).map(l=>l.item);if(d)await patch('wardrobes',w,{pieces:d.pieces.map(p=>ids.includes(p.id)&&p.s!='Owned'?{...p,s:'Ordered'}:p)})}
   for(const l of s.lines)await drop('cart',l.id);say(`${s.name} marked as ordered.`)}catch(e){say(saveFail(e))}}
 
@@ -178,12 +185,21 @@ $('cv').onpointermove=e=>{if(last)dab(e)};$('cv').onpointerup=$('cv').onpointerc
 const hint=t=>{$('pHint').textContent=t||'';$('pHint').hidden=!t};
 const guess=(id,v)=>{if(v&&!touched.has(id)){$(id).value=v;return true}return false};
 for(const id of['fName','fType','fColor','fBrand','fPrice','fSize'])$(id).addEventListener('input',()=>touched.add(id));
-const visit=()=>{const u=web($('fLink').value);$('visit').hidden=!u;if(u)$('visit').href=u};
+const visit=()=>{const u=web($('fLink').value);$('visit').hidden=!u;$('pCheck').hidden=!(NET&&canLook(u));if(u)$('visit').href=u};
 $('fLink').oninput=()=>{visit();const g=fromLink($('fLink').value);if(!g)return;
-  const a=[guess('fName',g.name)&&'name',guess('fBrand',g.brand)&&'brand',guess('fType',g.type)&&'type',guess('fColor',colorOf(g.name))&&'color'].filter(Boolean);if(a.length)hint(`Read the ${new Intl.ListFormat('en').format(a)} from the link. Check before saving.`)};
+  const a=[guess('fName',g.name)&&'name',guess('fBrand',g.brand)&&'brand',guess('fType',g.type)&&'type',guess('fColor',colorOf(g.name))&&'color'].filter(Boolean);if(a.length)hint(`Read the ${new Intl.ListFormat('en').format(a)} from the link. Check before saving.`);
+  clearTimeout(lookT);if(NET&&canLook($('fLink').value))lookT=setTimeout(()=>ask(false),500)};
+let lookT,found=null;
+// The store's own answer beats a guess, but never what was typed by hand
+async function ask(force){const l=web($('fLink').value);if(!canLook(l))return;const my=job;$('pCheck').disabled=true;hint('Asking the store for the price…');
+  try{const r=await lookup(l);if(my!=job||web($('fLink').value)!=l)return;found={link:l,...r};const usdOk=r.cur=='USD',own=cur?.link==l?changes(cur,r).price:r.price,a=[];
+    if(usdOk&&(force||!touched.has('fPrice'))){$('fPrice').value=own;a.push('price')}if(!cur){if(!touched.has('fName')){$('fName').value=r.name;a.push('name')}if(!touched.has('fBrand')&&r.brand){$('fBrand').value=r.brand;a.push('brand')}guess('fType',typeOf(r.name));guess('fColor',colorOf(r.name))}
+    hint(!usdOk?`The store lists this in ${r.cur}, so type the dollar price yourself.`:a.length?`Got the ${new Intl.ListFormat('en').format([...a,'sizes'])} from the store: ${money(own)}.`:`The store price is ${money(own)}. Your own price was kept.`)}
+  catch{if(my==job)hint('This store does not share its price with apps. Open the website and type it in.')}finally{if(my==job)$('pCheck').disabled=false}}
+$('pCheck').onclick=()=>ask(true);
 $('fName').addEventListener('change',()=>{guess('fType',typeOf($('fName').value))});
 function piece(it){
-  cur=it;job++;err('pErr');busy();hint();undo=[];tool='';orig=false;mask=null;touched=new Set(it?['fName','fType','fColor','fBrand']:[]);marks();unsure($('pDel'));const old=!!it;
+  cur=it;job++;found=null;clearTimeout(lookT);$('pCheck').disabled=false;err('pErr');busy();hint();undo=[];tool='';orig=false;mask=null;touched=new Set(it?['fName','fType','fColor','fBrand']:[]);marks();unsure($('pDel'));const old=!!it;
   $('pT').textContent=old?'Edit piece':queue.length?`New piece, ${queue.length} more after this`:'New piece';$('pCancel').textContent=!old&&queue.length?'Skip':'Cancel';$('pSave').disabled=!old;
   $('cv').hidden=$('pTools').hidden=old;$('shot').hidden=!old;$('pDel').hidden=!old;if(old)$('shot').src=src(it);
   $('brands').replaceChildren(...[...new Set(S.items.map(i=>i.brand).filter(Boolean))].sort().map(b=>new Option(b)));
@@ -218,7 +234,8 @@ $('pCancel').onclick=()=>cur?$('dPiece').close():next();$('dPiece').onclose=()=>
 $('pForm').onsubmit=async e=>{
   e.preventDefault();err('pErr');const pr=price($('fPrice').value),lk=web($('fLink').value),bad=(t,i)=>{err('pErr',t);$(i).focus()};
   if(!$('fType').value)return bad('Choose a type so the piece lands in the right section.','fType');if(Number.isNaN(pr))return bad('Enter the price as a number, such as 49.99.','fPrice');if($('fLink').value.trim()&&!lk)return bad('That link does not look like a website. Paste the full address from your browser.','fLink');
-  const f={link:lk,name:$('fName').value.trim()||$('fType').value,type:$('fType').value,color:$('fColor').value,brand:$('fBrand').value.trim(),price:pr,size:$('fSize').value.trim()},it=cur,my=job;$('pSave').disabled=true;
+  const f={link:lk,name:$('fName').value.trim()||$('fType').value,type:$('fType').value,color:$('fColor').value,brand:$('fBrand').value.trim(),price:pr,size:$('fSize').value.trim()},it=cur,my=job;
+  if(found?.link==lk&&found.cur=='USD')Object.assign(f,{...changes(it?.link==lk?it:{},found),price:pr});else if(it&&it.link!=lk)f.variants=[];$('pSave').disabled=true;
   try{
     if(it)await patch('items',it.id,{...f,typeOk:it.typeOk||f.type==it.type&&!!typeOf(f.name)&&typeOf(f.name)!=f.type});
     else{const o=trimmed(photo,mask);if(!o){err('pErr','Nothing is left of the piece. Use Undo or Restore first.');return}
@@ -315,6 +332,27 @@ $('oForm').onsubmit=async e=>{e.preventDefault();err('oErr');const looks=[...$('
   const b=$('oGo');b.disabled=true;b.textContent='Creating…';try{await Promise.all(S.items.map(load));const clean=i=>({...i,link:web(i.link)}),title=$('oTitle').value.trim()||'Lookbook';
     const f=await lookbook({title,client:bw?.client,note:$('oNote').value.trim(),looks,items:S.items.map(clean),img:pic,prices:$('oPrice').checked,shop:bw&&$('oShop').checked?toBuy(bw).map(r=>({...r,it:clean(r.it)})):[],carts:bw&&$('oShop').checked?stores(toBuy(bw).map(r=>({...r,size:matchSize(r.it.variants,wantSize(r.it,bw))}))).filter(s=>s.url):[]});
     if(await save(fname([bw?.client,title].filter(Boolean).join(' '))+' lookbook.pdf',f,'oErr'))$('dBook').close()}catch(x){console.error(x);err('oErr','The PDF could not be created. Try again.')}finally{b.disabled=false;b.textContent='Create PDF'}};
+
+/* ---------- invoice ---------- */
+opts($('iArea'),Object.entries(AREAS).map(([k,v])=>[k,k=='custom'||k=='none'?v[0]:`${v[0]}, ${v[1]}%`]));
+const num=i=>price($(i).value)||0,iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),conf=()=>byId('settings','invoice')||{};
+const lines=()=>cartLines().filter(c=>$('iWho').value=='*'||(c.wardrobe||'')==$('iWho').value).sort((a,b)=>a.added-b.added);
+const reckon=()=>{const a=AREAS[$('iArea').value],own=$('iArea').value=='custom';return tally({lines:lines(),full:own?num('iFull'):a[1],small:own?($('iSmall').value.trim()?num('iSmall'):num('iFull')):a[2],shipping:num('iShip'),shipTax:$('iShipT').checked,fee:num('iFee'),feeTax:$('iFeeT').checked})};
+function bill(){const s=conf(),ws=[...new Set(cartLines().map(c=>c.wardrobe||''))],y=new Date().getFullYear();err('iErr');
+  opts($('iWho'),[...(ws.length>1?[['*','Everything in the cart']]:[]),...ws.map(w=>[w,w?wname(byId('wardrobes',w)):'No client'])],F.cw!='*'?F.cw:ws.find(Boolean)??ws[0]);who();
+  $('iNum').value=`${y}-${String((s.year==y?s.last||0:0)+1).padStart(3,'0')}`;$('iDate').value=iso(new Date());$('iDue').value=iso(new Date(Date.now()+14*864e5));$('iPaid').value='';$('iFee').value=$('iShip').value=$('iNote').value='';
+  $('iArea').value=AREAS[s.area]?s.area:'nyc';$('iFull').value=s.full??'';$('iSmall').value=s.small??'';$('iShipT').checked=s.shipTax??true;$('iFeeT').checked=!!s.feeTax;$('iPay').value=s.pay||'';$('iFrom').value=s.from||'The High Profile';$('iCon').value=s.contact||'';sumUp();$('dInv').showModal();$('dInv').scrollTop=0}
+function who(){const w=byId('wardrobes',$('iWho').value);$('iClient').value=(w?.client||'').replace(/ \(example\)$/,'');$('iAddr').value=conf().addresses?.[w?.client]||''}
+function sumUp(){$('iRates').hidden=$('iArea').value!='custom';$('iDueL').hidden=!!$('iPaid').value;const t=reckon();$('iSum').textContent=`${n1(t.rows.reduce((s,r)=>s+r.qty,0),'piece')} ${usd(t.goods)}, sales tax ${usd(t.tax)}, total ${usd(t.total)}`}
+$('iForm').oninput=e=>{if(e.target.id=='iWho')who();sumUp()};
+$('iForm').onsubmit=async e=>{e.preventDefault();err('iErr');const v=i=>$(i).value.trim(),l=lines(),bare=l.filter(c=>c.it.price==null),bad=['iFee','iShip',...($('iArea').value=='custom'?['iFull','iSmall']:[])].find(i=>Number.isNaN(price($(i).value)));
+  if(!l.length)return err('iErr','The cart has no pieces for this client.');if(bare.length)return err('iErr',`Add a price first: ${bare.map(c=>c.it.name).slice(0,3).join(', ')}.`);if(bad){$(bad).focus();return err('iErr','Enter amounts and rates as numbers, such as 8.875.')}
+  if($('iArea').value=='custom'&&!v('iFull'))return err('iErr','Enter the tax rate, or choose No sales tax.');if(!v('iNum'))return err('iErr','Add an invoice number.');
+  const b=$('iGo'),paid=!!v('iPaid'),y=new Date().getFullYear(),w=byId('wardrobes',$('iWho').value),area=$('iArea').value;b.disabled=true;b.textContent='Creating…';
+  try{await Promise.all(l.map(c=>load(c.it)));const f=await invoice({t:reckon(),from:v('iFrom')||'The High Profile',contact:v('iCon'),client:v('iClient'),address:v('iAddr'),number:v('iNum'),date:v('iDate'),due:v('iDue'),paid,area:area=='custom'?'':AREAS[area][0],note:v('iNote'),pay:v('iPay'),img:pic});
+    if(await save(fname([v('iClient'),paid?'receipt':'invoice',v('iNum')].filter(Boolean).join(' '))+'.pdf',f,'iErr')){const n=+v('iNum').match(new RegExp('^'+y+'-(\\d+)$'))?.[1]||0,s=conf();
+      await put('settings','invoice',{year:y,last:Math.max(n,s.year==y?s.last||0:0),area,full:v('iFull'),small:v('iSmall'),shipTax:$('iShipT').checked,feeTax:$('iFeeT').checked,pay:v('iPay'),from:v('iFrom'),contact:v('iCon'),addresses:{...s.addresses,...(w?.client?{[w.client]:v('iAddr')}:{})}}).catch(()=>{});$('dInv').close();say((paid?'Receipt ':'Invoice ')+v('iNum')+' is ready to send.')}}
+  catch(x){console.error(x);err('iErr','The PDF could not be created. Try again.')}finally{b.disabled=false;b.textContent='Create PDF'}};
 
 /* ---------- an unsaved look survives an app update ---------- */
 let back=null;function resume(){if(back&&S.items.length&&!$('dLook').open){const d=back;back=null;Promise.all(d.pieces.map(p=>item(p.id)).filter(Boolean).map(load)).then(()=>{editLook(d.id?byId('looks',d.id):null,{draft:d});L.pieces=d.pieces.filter(p=>item(p.id));$('lName').value=d.name;$('lNote').value=d.note;$('lOcc').value=d.occasion;show()})}}

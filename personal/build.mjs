@@ -32,15 +32,15 @@ page = swap(page, '<script type="module" src="app.js"></script>', '<script src="
 writeFileSync(join(OUT, 'index.html'), page);
 
 /* The sample closet: the pieces of the shared one, without clients, prices kept, each in a likely place, with some wear history. */
-const c = JSON.parse(read('closet/closet.json')), drawer = /\btee\b|jean|sweater|rib crew|crewneck|sock|belt|watch|bracelet|cuff|sunglasses|beanie|scarf/i;
+const c = JSON.parse(read('closet/closet.json')), drawer = /\btee\b|jean|sweater|rib crew|crewneck|sock|belt|watch|bracelet|cuff|sunglasses|beanie|scarf|\bties?\b|\bshorts\b/i;
 const name = u => u.split('/').pop(), items = c.data.items.map(([id, d]) => [id, { ...d, sample: true, place: d.type === 'Outerwear' ? 'wardrobe' : drawer.test(d.name) ? 'dresser' : 'closet' }]);
 const looks = c.data.looks.map(([id, { status, wardrobe, ...d }]) => [id, { ...d, note: /Marcus|Andrew|client|\b(he|him|his|she|her)\b/i.test(d.note || '') ? '' : d.note || '', sample: true }]);
 mkdirSync(join(OUT, 'sample'));
 cpSync('closet/photos', join(OUT, 'sample/photos'), { recursive: true });
 const at = Date.UTC(2026, 11, 26); // a fixed day, so the same closet always builds to the same file
-for (const [i, [, d]] of items.entries()) d.added = at - (i % 3 ? 40 : 130) * 864e5 - i * 6e4;
+for (const [i, [, d]] of items.entries()) d.added = at - (i % 3 ? 40 : 130) * 864e5 - i * 6e4, d.batch = /^c4-/.test(items[i][0]) ? 2 : 1;
 writeFileSync(join(OUT, 'sample/closet.json'), JSON.stringify({
-  items, looks, subs: c.data.subs.map(([id, d]) => [id, { ...d, sample: true }]),
+  batch: Math.max(...items.map(([, d]) => d.batch)), items, looks, subs: c.data.subs.map(([id, d]) => [id, { ...d, sample: true }]),
   wears: [1, 2, 4, 5, 7, 9, 12, 16, 20, 25].map((back, i) => [back, looks[(i * 2) % looks.length][0]]),
   photos: Object.fromEntries(Object.entries(c.photos).map(([id, u]) => [id, 'sample/photos/' + name(u)])),
 }));

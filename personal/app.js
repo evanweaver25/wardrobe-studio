@@ -1,6 +1,6 @@
 import{loadModels,cutout,trimmed,mainColor,guessType,canvas,ctx,COLORS,NEUTRAL}from'./vision.js';
 import{TYPES,web,typeOf,fromLink,colorOf}from'./link.js';
-import{arrange,settle,W as BW,H as BH}from'./board.js';
+import{arrange,settle,pieceAt,place,W as BW,H as BH}from'./board.js';
 import{boardImage,money}from'./picture.js';
 import{canLook,lookup,changes}from'./price.js';
 import{GROUPS,guessTags,tagsOf}from'./tags.js';
@@ -110,9 +110,14 @@ const subBar=()=>{const chip=(id,t,n)=>el('button',{'aria-pressed':String(F.sub=
   return el('div',{class:'bar subs',role:'group','aria-label':'Collections'},chip('','All',S.items.length),subs().map(s=>chip(s.id,s.name,inSub(s).length)),el('button',{'aria-label':'New collection',text:'+ New',onclick:()=>editSub(null)}))};
 
 /* ---------- nothing here yet ---------- */
-const welcome=()=>el('div',{class:'empty'},el('h1',{text:'Start with one piece'}),el('p',{text:'Lay something flat or hang it up and take a photo. The background comes off on your phone, and nothing is uploaded.'}),el('button',{class:'go',text:'Add my first piece',onclick:pickFile}),el('p',{class:'sm',text:'Want to look around first? The sample closet has 48 pieces and some made-up wear history. You can remove it in one tap.'}),el('button',{text:'Try the sample closet',onclick:e=>{e.target.disabled=true;e.target.textContent='Filling the closet…';run(sample(),'Sample closet added. Remove it at the bottom of the page.')}}));
+const welcome=()=>el('div',{class:'empty'},el('h1',{text:'Start with one piece'}),el('p',{text:'Lay something flat or hang it up and take a photo. The background comes off on your phone, and nothing is uploaded.'}),el('button',{class:'go',text:'Add my first piece',onclick:pickFile}),el('p',{class:'sm',text:'Want to look around first? The sample closet has 70 pieces and some made-up wear history. You can remove it in one tap.'}),el('button',{text:'Try the sample closet',onclick:e=>{e.target.disabled=true;e.target.textContent='Filling the closet…';run(sample(),'Sample closet added. Remove it at the bottom of the page.')}}));
 let filling=false;
 async function sample(){filling=true;try{await fillSample()}finally{filling=false;draw()}}
+// Someone who took the sample earlier can add the pieces that came later, in one tap. The newest batch already here is written on its pieces
+const batch=()=>S.items.reduce((m,i)=>i.sample?Math.max(m,i.batch||1):m,0),SAMPLE=2;
+async function moreSample(){filling=true;try{const c=await window.claude.sample(batch());if(!c)return;for(const[id,d]of c.items)await put('items',id,d);const got=new Set(c.items.map(i=>i[0]));
+  for(const[id,s]of c.subs){const m=byId('subs',id);if(m)await patch('subs',id,{pieces:[...new Set([...m.pieces,...s.pieces.filter(i=>got.has(i))])]})}
+  for(const[id,d]of c.looks)if(!byId('looks',id)&&d.pieces.some(p=>got.has(p.id))&&d.pieces.every(p=>byId('items',p.id)))await put('looks',id,d)}finally{filling=false;draw()}}
 async function fillSample(){const c=await window.claude.sample();for(const[id,d]of c.items)await put('items',id,d);for(const[id,d]of c.subs)await put('subs',id,d);for(const[id,d]of c.looks)await put('looks',id,d);
   for(const[back,look]of c.wears){const k=shift(today,-back),l=byId('looks',look);if(!byId('days',k))await put('days',k,{worn:l.pieces.map(p=>p.id),looks:[look],plan:'',sample:true})}
   const next=shift(today,2);if(!byId('days',next))await put('days',next,{worn:[],looks:[],plan:c.looks[1][0],sample:true})}
@@ -213,7 +218,7 @@ function drawLooks(){
 const TABS=['today','closet','outfits'];
 function draw(){
   if(!ready||filling)return;today=keyOf();HIST=history(S.days,today);$('p-load').hidden=true;for(const t of TABS){$('p-'+t).hidden=t!=tab;const b=document.querySelector(`[data-tab=${t}]`);t==tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}
-  ({today:drawToday,closet:drawCloset,outfits:drawLooks})[tab]();if($('dDay').open)drawDay();$('unsample').hidden=!S.items.some(i=>i.sample);
+  ({today:drawToday,closet:drawCloset,outfits:drawLooks})[tab]();if($('dDay').open)drawDay();$('unsample').hidden=!S.items.some(i=>i.sample);$('moresample').hidden=!batch()||batch()>=SAMPLE;
   const a=$('act');a.hidden=!(sel&&sel.size&&tab=='closet');if(a.hidden)return;
   const ids=[...sel],end=(p,t)=>{sel=null;run(p,t).then(draw)},from=byId('subs',F.sub),each=async d=>{for(const i of ids)await patch('items',i,d)};
   const s=el('select',{'aria-label':'Move or add',style:'width:auto;max-width:170px;color:var(--navy);border-radius:23px',onchange:e=>{const v=e.target.value;if(v=='+s'){e.target.value='';return editSub(null,ids)}
@@ -226,6 +231,7 @@ const go=t=>{if(t==tab&&t=='closet')F.sub='';tab=t;sel=null;if(location.hash!='#
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 const fromHash=()=>{const t=location.hash.slice(1);if(TABS.includes(t)&&t!=tab){tab=t;draw()}};fromHash();addEventListener('hashchange',fromHash);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&keyOf()!=today&&!document.querySelector('dialog[open]')){T.pieces=null;T.none=false;strip0=false;draw()}});   // left open overnight
+$('moresample').onclick=()=>{$('moresample').disabled=true;run(moreSample().finally(()=>{$('moresample').disabled=false}),'New sample pieces added.')};
 $('unsample').onclick=()=>{if(sure($('unsample'),'Tap again to remove every sample piece')){unsure($('unsample'));T.pieces=null;run(unsample(),'The sample closet is gone. Anything you added is still here.')}};
 document.querySelectorAll('dialog [data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 const sure=(b,t)=>{if(b.dataset.sure)return true;b.dataset.sure=1;b.dataset.was=b.textContent;b.textContent=t;return false},unsure=b=>{if(b.dataset.sure){b.textContent=b.dataset.was;delete b.dataset.sure}};
@@ -345,23 +351,25 @@ $('sDel').onclick=async()=>{const s=sW;if(!sure($('sDel'),'The pieces are kept. 
 let L=null,on=-1,hist=[],planWas='';
 const pool=()=>{const s=byId('subs',$('bSub').value);return s?inSub(s):S.items};
 function editLook(l,o={}){
-  L=l?JSON.parse(JSON.stringify(l)):{id:'',pieces:[],...o.draft};L.pieces=L.pieces.filter(p=>item(p.id));on=-1;hist=[];err('lErr');unsure($('lDel'));
+  L=l?JSON.parse(JSON.stringify(l)):{id:'',pieces:[],...o.draft};L.pieces=L.pieces.filter(p=>item(p.id));L.hand=!!L.pieces.length;on=-1;hist=[];err('lErr');unsure($('lDel'));
   $('lT').textContent=L.id?'Edit outfit':'New outfit';opts($('bSub'),[['','Whole closet'],...subs().map(s=>[s.id,s.name])],!l&&tab=='closet'?F.sub:'');$('bSub').hidden=!S.subs.length;
   $('lName').value=L.name||'';$('lOcc').value=L.occasion||'';$('lPlan').min=today;$('lPlan').value=L.id&&nextPlan(L)||'';planWas=$('lPlan').value;$('lWore').hidden=!L.id;$('lWore').textContent=L.id&&(dayOf(today).looks||[]).includes(L.id)?'Worn today. Undo':'Wore it today';$('lNote').value=L.note||'';$('lDel').hidden=$('lDup').hidden=!L.id;
   if(!$('dLook').open)$('dLook').showModal();$('dLook').scrollTop=0;if(o.ids){L.pieces=o.ids.map(id=>({id}));relay()}strip();show()}
-const relay=()=>{L.pieces=arrange(L.pieces.map(p=>({id:p.id,type:item(p.id).type,ar:ar(p.id)})));on=-1};
+const relay=()=>{L.pieces=arrange(L.pieces.map(p=>({id:p.id,type:item(p.id).type,ar:ar(p.id)})));L.hand=false;on=-1};
 const snap=()=>{hist.push(JSON.stringify(L.pieces));if(hist.length>40)hist.shift()};
 function show(){
   const b=$('bd');b.replaceChildren(...board(L).children);if(!L.pieces.length)b.append(el('p',{text:'Tap pieces to add them, or use Suggest pieces for a full outfit.'}));
   [...b.querySelectorAll('img')].forEach((im,i)=>{im.tabIndex=0;im.classList.toggle('sel',i==on);im.onfocus=()=>pickOn(i)});
   $('bSel').hidden=on<0;$('bUndo').disabled=!hist.length;$('bMix').disabled=L.pieces.length<2;const out=L.pieces.map(p=>item(p.id)).filter(i=>i?.state);
-  $('bInfo').textContent=L.pieces.length?`${n1(L.pieces.length,'piece')}${out.length?`. ${out.map(i=>i.name).join(' and ')} not ready to wear`:''}. Drag to move.`:'Outfits lay flat on white, with every piece kept separate.'}
+  $('bInfo').textContent=L.pieces.length?`${n1(L.pieces.length,'piece')}${out.length?`. ${out.map(i=>i.name).join(' and ')} not ready to wear`:''}. Drag to move, pinch to resize. Pieces can overlap.`:'Outfits lay flat on white, like a stylist’s board.'}
 const pickOn=i=>{on=i;[...$('bd').querySelectorAll('img')].forEach((m,j)=>m.classList.toggle('sel',i==j));$('bSel').hidden=i<0};
 function strip(){const p=pool(),ts=TYPES.filter(t=>p.some(i=>i.type==t)),v=$('bType').value;opts($('bType'),[['','All pieces'],...ts],ts.includes(v)?v:'');stripRow()}
 function stripRow(){const t=$('bType').value,l=pool().filter(i=>!t||i.type==t).sort((a,b)=>TYPES.indexOf(a.type)-TYPES.indexOf(b.type));
   $('bStrip').replaceChildren(...l.length?l.map(i=>{const has=L.pieces.some(p=>p.id==i.id);return el('button',{type:'button',class:has?'on':'','aria-label':(has?'Remove ':'Add ')+i.name,title:i.name,onclick:()=>toggle(i.id)},el('span',{class:'ph'},el('img',{src:src(i),alt:''})),el('span',{class:'tick'}))}):[el('p',{class:'q sm',text:$('bSub').value?'No pieces here from '+byId('subs',$('bSub').value).name+'.':'Your closet has no pieces yet.'})])}
 $('bType').onchange=stripRow;$('bSub').onchange=strip;
-function toggle(id){snap();const x=$('bStrip').scrollLeft;L.pieces=L.pieces.some(p=>p.id==id)?L.pieces.filter(p=>p.id!=id):[...L.pieces,{id}];relay();stripRow();$('bStrip').scrollLeft=x;show()}
+function toggle(id){snap();const x=$('bStrip').scrollLeft;const had=L.pieces.some(p=>p.id==id);L.pieces=L.pieces.filter(p=>p.id!=id);
+  if(!L.hand){if(!had)L.pieces.push({id});relay()}else if(!had){const p=place(id,item(id).type,ar(id));L.pieces.push(p);L.pieces[L.pieces.length-1]=settle(L.pieces,L.pieces.length-1,pic)||p;on=-1}else on=-1;
+  stripRow();$('bStrip').scrollLeft=x;show()}
 // Colors that sit well together: neutrals go with everything, at most one strong color, some contrast
 function harmony(l){let s=0;const c=l.map(color),bold=new Set(c.filter(x=>x&&!NEUTRAL.has(x)));s-=Math.max(0,bold.size-1)*3;
   const t=l.find(i=>i.type=='Tops'),b=l.find(i=>i.type=='Bottoms'),o=l.find(i=>i.type=='Outerwear');if(t&&b)s+=color(t)==color(b)?-1.5:1;if(o&&t)s+=color(o)==color(t)?-1.5:.8;if(o&&b&&color(o)==color(b)&&color(o)!='Navy')s-=.6;
@@ -380,22 +388,23 @@ function suggest(){const auto=L.auto,base=auto?[]:L.pieces.map(q=>item(q.id)),be
   if(!best||best.length<2){say('Add a few more types of pieces first, such as a top, bottoms and shoes.');return}
   Promise.all(best.map(load)).then(()=>{snap();L.pieces=best.map(i=>({id:i.id}));L.auto=!base.length||auto;relay();stripRow();show()})}
 $('bSug').onclick=suggest;$('bMix').onclick=()=>{snap();relay();show()};$('bUndo').onclick=()=>{const h=hist.pop();if(h){L.pieces=JSON.parse(h);on=-1;stripRow();show()}};
-const fix=i=>{const p=settle(L.pieces,i,pic);if(p){L.pieces[i]=p;return true}return false};
-const tweak=f=>()=>{if(on<0)return;snap();const old={...L.pieces[on]};f(L.pieces[on]);if(!fix(on)){L.pieces[on]=old;hist.pop();say('There is no room for that. Move or shrink another piece first.')}L.auto=false;show()};
+const front=()=>{L.pieces.push(L.pieces.splice(on,1)[0]);on=L.pieces.length-1};   // the piece being moved lies on top
+const tweak=f=>()=>{if(on<0)return;snap();f(L.pieces[on]);L.auto=false;L.hand=true;show()};
+$('bBack').onclick=()=>{if(on<0)return;snap();L.pieces.unshift(L.pieces.splice(on,1)[0]);on=0;L.auto=false;L.hand=true;show()};
 $('bLess').onclick=tweak(p=>p.w=Math.max(6,p.w*.9));$('bMore').onclick=tweak(p=>p.w=Math.min(80,p.w*1.1));
-$('bOut').onclick=()=>{if(on<0)return;snap();L.pieces.splice(on,1);on=-1;L.auto=false;stripRow();show()};
+$('bOut').onclick=()=>{if(on<0)return;snap();L.pieces.splice(on,1);on=-1;L.auto=false;L.hand=true;stripRow();show()};
 $('bSwap').onclick=async()=>{if(on<0)return;const p=L.pieces[on],it=item(p.id),l=pool().filter(i=>i.type==it.type&&(i.id==it.id||!L.pieces.some(q=>q.id==i.id)));if(l.length<2){say('No other '+it.type.toLowerCase()+' here to swap in.');return}
-  const to=l[(l.findIndex(i=>i.id==it.id)+1)%l.length],h=p.w/ar(p.id);await load(to);snap();const k=Math.sqrt(p.w*h*ar(to.id));L.pieces[on]={...p,id:to.id,w:Math.min(k,60)};fix(on);L.auto=false;stripRow();show()};
+  const to=l[(l.findIndex(i=>i.id==it.id)+1)%l.length],h=p.w/ar(p.id);await load(to);snap();const k=Math.sqrt(p.w*h*ar(to.id));L.pieces[on]={...p,id:to.id,w:Math.min(k,60)};L.auto=false;L.hand=true;stripRow();show()};
 {const b=$('bd'),pt=new Map;let g=null;
   const px=e=>{const r=b.getBoundingClientRect();return[(e.clientX-r.left)/r.width*BW,(e.clientY-r.top)/r.height*BH]};
   const base=()=>{const v=[...pt.values()],p=L.pieces[on];g={p:{...p},c:[v.reduce((s,q)=>s+q[0],0)/v.length,v.reduce((s,q)=>s+q[1],0)/v.length],d:v[1]&&Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]),moved:g?.moved}};
-  b.onpointerdown=e=>{if(!pt.size){const i=[...b.querySelectorAll('img')].indexOf(e.target);if(i<0){pickOn(-1);return}pickOn(i);g=null}if(on<0)return;e.preventDefault();b.setPointerCapture(e.pointerId);pt.set(e.pointerId,px(e));base()};
-  b.onpointermove=e=>{if(!pt.has(e.pointerId)||!g)return;pt.set(e.pointerId,px(e));const v=[...pt.values()],c=[v.reduce((s,q)=>s+q[0],0)/v.length,v.reduce((s,q)=>s+q[1],0)/v.length],p=L.pieces[on];
-    if(!g.moved&&v.length==1&&Math.hypot(c[0]-g.c[0],c[1]-g.c[1])<1)return;if(!g.moved){snap();g.moved=true}
-    p.x=Math.min(BW,Math.max(0,g.p.x+c[0]-g.c[0]));p.y=Math.min(BH,Math.max(0,g.p.y+c[1]-g.c[1]));if(v[1]){p.w=Math.min(80,Math.max(6,g.p.w*Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])/(g.d||1)))}
+  b.onpointerdown=e=>{if(!pt.size){const i=pieceAt(L.pieces,pic,...px(e));if(i<0){pickOn(-1);return}pickOn(i);g=null}if(on<0)return;e.preventDefault();b.setPointerCapture(e.pointerId);pt.set(e.pointerId,px(e));base()};
+  b.onpointermove=e=>{if(!pt.has(e.pointerId)||!g)return;pt.set(e.pointerId,px(e));const v=[...pt.values()],c=[v.reduce((s,q)=>s+q[0],0)/v.length,v.reduce((s,q)=>s+q[1],0)/v.length];
+    if(!g.moved&&v.length==1&&Math.hypot(c[0]-g.c[0],c[1]-g.c[1])<1)return;if(!g.moved){snap();front();show();g.moved=true}
+    const p=L.pieces[on];p.x=Math.min(BW,Math.max(0,g.p.x+c[0]-g.c[0]));p.y=Math.min(BH,Math.max(0,g.p.y+c[1]-g.c[1]));if(v[1]){p.w=Math.min(80,Math.max(6,g.p.w*Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])/(g.d||1)))}
     b.querySelectorAll('img')[on].style.cssText=pos(p)};
-  b.onpointerup=b.onpointercancel=e=>{if(!pt.delete(e.pointerId))return;if(pt.size){base();return}if(g?.moved){L.auto=false;if(!fix(on))L.pieces=JSON.parse(hist.pop());show()}g=null};
-  b.onkeydown=e=>{const d={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-2],ArrowDown:[0,2]}[e.key];if(!d||on<0)return;e.preventDefault();const i=on;snap();L.pieces[i].x+=d[0];L.pieces[i].y+=d[1];if(!fix(i))L.pieces=JSON.parse(hist.pop());show();b.querySelectorAll('img')[i].focus()}}
+  b.onpointerup=b.onpointercancel=e=>{if(!pt.delete(e.pointerId))return;if(pt.size){base();return}if(g?.moved){L.auto=false;L.hand=true;show()}g=null};
+  b.onkeydown=e=>{const d={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-2],ArrowDown:[0,2]}[e.key];if(!d||on<0)return;e.preventDefault();const i=on;snap();const p=L.pieces[i];p.x=Math.min(BW,Math.max(0,p.x+d[0]));p.y=Math.min(BH,Math.max(0,p.y+d[1]));L.auto=false;L.hand=true;show();b.querySelectorAll('img')[i].focus()}}
 const readLook=()=>({name:$('lName').value.trim(),occasion:$('lOcc').value.trim(),note:$('lNote').value.trim(),pieces:L.pieces.map(p=>({id:p.id,x:+p.x.toFixed(2),y:+p.y.toFixed(2),w:+p.w.toFixed(2),r:+p.r.toFixed(1)}))});
 $('lSave').onclick=async()=>{const d=readLook();if(!d.pieces.length)return err('lErr','Add at least one piece to the board.');d.name||=d.occasion||`Outfit ${S.looks.length+1}`;d.added=L.added||Date.now();$('lSave').disabled=true;
   try{const id=L.id||newId(),k=$('lPlan').value;await put('looks',id,{...d,...(L.sample&&{sample:true})});if(planWas&&planWas!=k)await setDay(planWas,{plan:''});if(k&&k>=today&&k!=planWas){await setDay(k,{plan:id});say('Planned for '+(k==today?'today':nice(k))+'.')}$('dLook').close()}catch(x){err('lErr',saveFail(x))}finally{$('lSave').disabled=false}};

@@ -6,7 +6,7 @@
   if (window.claude?.use) return;
   const $ = id => document.getElementById(id);
   const COLS = ['items', 'subs', 'looks', 'days', 'settings'];
-  const VERSION = '1.0.0';
+  const VERSION = '1.1.0';
   const clone = v => JSON.parse(JSON.stringify(v));
 
   /* ---------- IndexedDB ---------- */
@@ -93,9 +93,11 @@
     catch (e) { if (e.name == 'AbortError') throw Error('cancelled'); return askTap(f); }
   } };
   /* the sample closet: its photos are saved like anyone's own */
-  const sample = async () => {
+  const sample = async (after = 0) => {
     const c = await (await fetch('sample/closet.json')).json();
-    const got = await Promise.all(Object.entries(c.photos).map(async ([id, url]) => { const r = await fetch(url); return [id, { type: 'image/webp', bytes: await r.arrayBuffer() }]; }));
+    if (after >= c.batch) return null;
+    c.items = c.items.filter(([, d]) => d.batch > after); const need = new Set(c.items.map(([, d]) => d.photo));
+    const got = await Promise.all(Object.entries(c.photos).filter(([id]) => need.has(id)).map(async ([id, url]) => { const r = await fetch(url); return [id, { type: 'image/webp', bytes: await r.arrayBuffer() }]; }));
     await tx(['photos'], 'readwrite', t => { for (const [id, p] of got) t.objectStore('photos').put(p, id); });
     for (const [id, p] of got) show(id, p);
     return c;

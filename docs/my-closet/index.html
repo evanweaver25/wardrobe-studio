@@ -90,7 +90,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 <footer id="dev" class="wrap">
 <div id="inst" hidden><h2>Add it to your Home Screen</h2><p id="instHow"></p><div class="flex"><button type="button" class="go" id="instGo" hidden>Install</button></div></div>
 <p id="devSay">Everything you add stays on this device. Nobody else can see it, so back it up now and then.</p>
-<div class="flex"><button type="button" id="bkSave">Back up</button><button type="button" id="bkLoad">Restore a backup</button><button type="button" id="unsample" hidden>Remove the sample closet</button></div>
+<div class="flex"><button type="button" id="bkSave">Back up</button><button type="button" id="bkLoad">Restore a backup</button><button type="button" id="moresample" hidden>Add the new sample pieces</button><button type="button" id="unsample" hidden>Remove the sample closet</button></div>
 <p id="appState" style="margin-top:14px"></p>
 <input id="bkFile" type="file" accept=".json,application/json" hidden></footer>
 <dialog id="dFile" class="nar" aria-labelledby="dFileT"><div class="pad"><h2 id="dFileT">Your file is ready</h2><p class="q" id="dFileN"></p><div class="flex"><button type="button" class="go" id="dFileGo">Save or share</button><button type="button" id="dFileNo">Cancel</button></div></div></dialog>
@@ -152,7 +152,7 @@ dialog{border:0;padding:0;background:var(--paper);color:var(--navy);width:min(94
 <dialog id="dLook" aria-labelledby="lT"><div class="two">
 <div class="bwrap"><div class="board" id="bd"></div>
 <div class="tools" id="bTools"><button id="bSug">Suggest pieces</button><button id="bMix">New layout</button><button id="bUndo">Undo</button></div>
-<div class="tools" id="bSel" hidden><button id="bLess" aria-label="Make smaller">Smaller</button><button id="bMore" aria-label="Make bigger">Bigger</button><button id="bSwap">Swap</button><button id="bOut">Remove</button></div></div>
+<div class="tools" id="bSel" hidden><button id="bLess" aria-label="Make smaller">Smaller</button><button id="bMore" aria-label="Make bigger">Bigger</button><button id="bBack">Send back</button><button id="bSwap">Swap</button><button id="bOut">Remove</button></div></div>
 <div class="pad"><h2 id="lT">New outfit</h2><p class="sm q" id="bInfo"></p>
 <div class="bar" style="margin:0"><select id="bSub" aria-label="Collection"></select><select id="bType" aria-label="Type of piece"></select></div><div class="strip" id="bStrip"></div>
 <div class="pair"><label>Outfit name<input id="lName" autocomplete="off" placeholder="Gallery opening"></label><label>Occasion<input id="lOcc" list="occ" autocomplete="off" placeholder="Optional"></label></div>

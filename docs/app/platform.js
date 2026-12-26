@@ -6,7 +6,7 @@
   if (window.claude?.use) return;
   const $ = id => document.getElementById(id);
   const COLS = ['items', 'subs', 'wardrobes', 'looks', 'cart', 'settings'];
-  const VERSION = '1.6.0';
+  const VERSION = '1.7.0';
   const clone = v => JSON.parse(JSON.stringify(v));
 
   /* ---------- IndexedDB ---------- */

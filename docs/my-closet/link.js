@@ -5,13 +5,13 @@ export function web(t){t=String(t||'').trim();if(!t)return'';t=t.match(/https?:\
 
 const WORDS={
   Shoes:/\b(sneakers?|shoes?|boots?|loafers?|derb(y|ies)|oxfords|oxford shoes?|sandals?|trainers?|heels?|pumps?|sambas?|gazelles?|mules?|slippers?|moccasins?|espadrilles?|brogues?|chukkas?|flats|low tops?|high tops?)\b/gi,
-  Bottoms:/\b(jeans?|pants?|trousers?|chinos?|shorts|skirts?|leggings?|joggers?|sweatpants?|slacks|cargos?|denims?|culottes)\b/gi,
-  Outerwear:/\b(jackets?|coats?|blazers?|parkas?|overcoats?|topcoats?|trench|vests?|gilets?|bombers?|peacoats?|puffers?|anoraks?|shackets?|overshirts?|windbreakers?|sport ?coats?)\b/gi,
+  Bottoms:/\b(jeans?|pants?|trousers?|chinos?|shorts?(?! sleeve)|skirts?|leggings?|joggers?|sweatpants?|slacks|cargos?|denims?|culottes)\b/gi,
+  Outerwear:/\b(jackets?|coats?|blazers?|parkas?|overcoats?|topcoats?|trench|vests?|gilets?|bombers?|peacoats?|puffers?|anoraks?|shackets?|overshirts?|windbreakers?|sport ?coats?|tuxedos?|suits?)\b/gi,
   Tops:/\b(t ?shirts?|shirts?|tees?|tshirts?|polos?|sweaters?|hoodies?|henleys?|crewnecks?|cardigans?|blouses?|pullovers?|rugby|turtlenecks?|knits?|tanks?|tops?|sweatshirts?|jumpers?|quarter ?zip|half ?zip|camisoles?|bodysuits?)\b/gi,
   Dresses:/\b(dress(es)?|gowns?|jumpsuits?|rompers?)\b/gi,
   Hats:/\b(hats?|caps?|beanies?|fedoras?)\b/gi,
   Bags:/\b(bags?|totes?|backpacks?|briefcases?|duffels?|clutch|purses?|weekenders?|satchels?)\b/gi,
-  Accessories:/\b(belts?|watch(es)?|socks?|scar(f|ves)|ties?|sunglasses|glasses|eyeglasses|gloves?|bracelets?|necklaces?|rings?|cufflinks?|pocket squares?|wallets?)\b/gi};
+  Accessories:/\b(belts?|watch(es)?|socks?|scar(f|ves)|(?:neck|bow)?ties?|chronographs?|sunglasses|glasses|eyeglasses|gloves?|bracelets?|necklaces?|rings?|cufflinks?|pocket squares?|wallets?)\b/gi};
 // English puts the real noun last: "jean jacket" is a jacket, "dress shirt" is a shirt
 export function typeOf(name){
   const all=String(name||'').replace(/[-_]/g,' '),head=all.split(/\b(?:in|with|for)\b/i)[0];return noun(head)||noun(all)}

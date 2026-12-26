@@ -58,3 +58,9 @@ Changes made in the app stay on that device. When a new version brings a new sha
 - [U²-Net](https://github.com/xuebinqin/U-2-Net) small model (`cutout.onnx`), Apache 2.0
 - [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) 1.22, MIT
 - Jost and Playfair Display, SIL Open Font License (in `fonts/`)
+
+## My closet, the personal version
+
+`personal/` is a second app for one person managing their own clothes, served at `/my-closet/`. It has no clients, cart or invoices. It adds a Today screen, places, a wear history, laundry and planned days. It borrows the photo tools, tags and outfit board from `studio/`, and has its own storage, offline copy and version number, so the two never affect each other.
+
+Run `node personal/build.mjs 1.1.0` to release a new version. After changing a shared file in `studio/`, build both. It starts empty; the sample closet is made from `closet/`, without clients.

@@ -17,8 +17,9 @@ function swap(text, from, to) {
   return text.replace(from, () => to);
 }
 
-rmSync(OUT, { recursive: true, force: true });
-mkdirSync(OUT);
+mkdirSync(OUT, { recursive: true });
+const APART = 'my-closet'; // the personal app, built by personal/build.mjs. It is not part of this one
+for (const f of readdirSync(OUT)) if (f !== APART) rmSync(join(OUT, f), { recursive: true, force: true });
 cpSync('studio', OUT, { recursive: true });
 cpSync('app', join(OUT, 'app'), { recursive: true });
 cpSync('closet', join(OUT, 'closet'), { recursive: true });
@@ -37,7 +38,7 @@ writeFileSync(join(OUT, 'vision.js'), read('studio/vision.js').replace(/^const O
 
 /* The offline worker, last: it lists everything else. */
 const walk = d => readdirSync(d).flatMap(f => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
-const files = Object.fromEntries(walk(OUT).sort().map(f => [relative(OUT, f).replaceAll('\\', '/'), 'sha256-' + createHash('sha256').update(readFileSync(f)).digest('base64')]));
+const files = Object.fromEntries(walk(OUT).filter(f => !relative(OUT, f).startsWith(APART)).sort().map(f => [relative(OUT, f).replaceAll('\\', '/'), 'sha256-' + createHash('sha256').update(readFileSync(f)).digest('base64')]));
 const worker = read('app/sw.js'), list = JSON.stringify(files, null, 2),
   build = version + '-' + createHash('sha256').update(list + worker).digest('hex').slice(0, 10);
 writeFileSync(join(OUT, 'sw.js'), swap(worker, '__FILES__', list).replaceAll('__BUILD__', build));

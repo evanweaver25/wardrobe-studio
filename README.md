@@ -1,6 +1,6 @@
 # Wardrobe studio
 
-A wardrobe app for stylists, with The High Profile branding. Photograph a piece, the background comes off on the device, then sort the master wardrobe into sub wardrobes such as Winter or Beach, build client wardrobes, lay out looks, export a lookbook PDF and fill store carts.
+A wardrobe app for stylists, with The High Profile branding. Photograph a piece, the background comes off on the device, then sort the master wardrobe into sub wardrobes such as Winter or Beach, build client wardrobes, browse it as a grid or on a clothes rack, lay out looks, export a lookbook PDF and fill store carts.
 
 There is no account, server or paid AI. It is a static site that installs to a phone's home screen and works offline.
 

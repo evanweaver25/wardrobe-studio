@@ -64,6 +64,19 @@ function sections(list,extra){
     const s=el('div',{class:'sec'+(t=='Shoes'?' wrap':''),style:'--n:'+Math.min(l.length,6)},el('h2',{},t,el('span',{text:l.length})),el('div',{class:'tiles'},l.map(i=>tile(i,extra?.(i)))));
     if(t=='Shoes'){out.push(el('div',{class:'shelf'},s));flow=null}else{if(!flow)out.push(flow=el('div',{class:'wrap flow'}));flow.append(s)}}
   return out}
+/* ---------- rack view: clothes on rails, everything else on lit shelves ---------- */
+let view='grid';try{if(localStorage.wardrobeView=='rack')view='rack'}catch{}
+const setView=v=>{view=v;try{localStorage.wardrobeView=v}catch{}draw()};
+const HUNG=['Outerwear','Tops','Dresses','Bottoms'],AREA={Dresses:27000,Bottoms:19000,Shoes:4300,Hats:5600,Bags:8600,Accessories:4300};
+const HANGER='<svg viewBox="0 0 120 46" aria-hidden="true"><path d="M60 30v-9c0-4 8-6 8-12a8 8 0 1 0-16 0M60 30 16 45M60 30l44 15"/></svg>',CLIPS='<svg viewBox="0 0 120 46" aria-hidden="true"><path d="M60 31v-10c0-4 8-6 8-12a8 8 0 1 0-16 0M30 31h60"/><path class="c" d="M33 28h7v14h-7zM80 28h7v14h-7z"/></svg>';
+// Every piece gets about the same area, so a coat, a shirt and a belt look right beside each other
+const span=it=>Math.sqrt((AREA[it.type]||23000)*ar(it.id));
+const hold=(it,cls,...k)=>{const on=sel?.has(it.id);return el('button',{class:cls+(on?' on':''),'aria-label':`${sel?'Select ':'Open '}${it.name}${it.price!=null?', '+money(it.price):''}`,'aria-pressed':sel?String(!!on):null,title:it.name,onclick:()=>{if(sel){sel.has(it.id)?sel.delete(it.id):sel.add(it.id);draw()}else piece(it)}},k,sel?el('span',{class:'tick'}):null)};
+function rack(list){const of=t=>list.filter(i=>i.type==t),h2=(t,l)=>el('h2',{},t,el('span',{text:l.length})),shelfTypes=TYPES.filter(t=>!HUNG.includes(t)&&t!='Shoes'&&of(t).length);
+  const unit=t=>{const l=of(t);return el('div',{class:'unit '+t.toLowerCase()},h2(t,l),el('div',{class:'case'},l.map(i=>hold(i,'spot',el('img',{src:src(i),alt:'',style:`--w:${span(i).toFixed()}`}),el('span',{class:'edge',text:i.price!=null?money(i.price):''})))))};
+  return[el('div',{class:'room'},HUNG.filter(t=>of(t).length).map(t=>{const l=of(t),tall=Math.max(...l.map(i=>span(i)/ar(i.id)));
+      return el('div',{class:'hang'},el('div',{class:'wrap'},h2(t,l)),el('div',{class:'pole'},el('div',{class:'rail',style:`--h:${tall.toFixed()}`,role:'group','aria-label':t+' rail'},l.map(i=>{const b=hold(i,'peg',el('span',{class:'hook'}),el('span',{class:'cloth'},el('img',{src:src(i),alt:''})),el('b',{text:i.name}),el('span',{class:'sm',text:i.price!=null?money(i.price):''}));b.style.setProperty('--w',span(i).toFixed());b.classList.toggle('clip',t=='Bottoms');b.firstChild.innerHTML=t=='Bottoms'?CLIPS:HANGER;return b}))))}),
+    of('Shoes').length?el('div',{class:'wrap'},unit('Shoes')):null,shelfTypes.length?el('div',{class:'wrap units'},shelfTypes.map(unit)):null)]}
 function sift(l){const q=F.q.toLowerCase();
   return l.filter(i=>(!F.type||i.type==F.type)&&(!F.color||color(i)==F.color)&&(!q||[i.name,i.brand,i.type,color(i)].join(' ').toLowerCase().includes(q)))
     .sort({new:(a,b)=>b.added-a.added,hi:(a,b)=>(b.price??-1)-(a.price??-1),lo:(a,b)=>(a.price??1e9)-(b.price??1e9),az:(a,b)=>a.name.localeCompare(b.name),un:(a,b)=>uses(a.id).length-uses(b.id).length||b.added-a.added}[F.sort])}
@@ -82,16 +95,17 @@ function drawWardrobe(){
   const colors=[...new Set(all.map(color).filter(Boolean))].sort((a,b)=>Object.keys(COLORS).indexOf(a)-Object.keys(COLORS).indexOf(b));
   // names that say one thing while the type says another
   const odd=all.filter(i=>{const t=typeOf(i.name);return t&&t!=i.type&&!i.typeOk});
-  const slid=[...p.querySelectorAll('.bar')].map(b=>b.scrollLeft),focus=document.activeElement?.id=='q'?$('q').selectionStart:null;
+  const BARS='.bar,.rail',slid=[...p.querySelectorAll(BARS)].map(b=>b.scrollLeft),focus=document.activeElement?.id=='q'?$('q').selectionStart:null;
   p.replaceChildren(el('div',{class:'wrap'},subBar(),
     el('div',{class:'head'},el('div',{},el('h1',{},(sub?sub.name:'Master')+' ',sub&&/wardrobe$/i.test(sub.name)?null:el('em',{text:'wardrobe'})),el('p',{text:`${n1(all.length,'piece')}${tot?', '+money(tot)+' in total':''}`})),
       el('span',{class:'flex push'},sub?el('button',{text:'Edit wardrobe',onclick:()=>editSub(sub)}):null,el('button',{text:sel?'Done selecting':'Select pieces',disabled:!all.length,onclick:()=>{sel=sel?null:new Set;draw()}}))),
-    !all.length?null:el('div',{class:'bar'},el('input',{id:'q',type:'search',placeholder:'Search','aria-label':'Search the wardrobe',value:F.q,oninput:e=>{F.q=e.target.value;draw()}}),
+    !all.length?null:el('div',{class:'bar'},el('span',{class:'seg',role:'group','aria-label':'View'},[['grid','Grid view','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['rack','Rack view','M12 9.5V8a2.2 2.2 0 1 0-2.2-2.2M12 9.5 3 16.4c-.9.8-.5 1.6.6 1.6h16.8c1.1 0 1.5-.8.6-1.6Z']].map(([v,t,d])=>{const b=el('button',{'aria-label':t,title:t,'aria-pressed':String(view==v),onclick:()=>setView(v)});b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;return b})),el('input',{id:'q',type:'search',placeholder:'Search','aria-label':'Search the wardrobe',value:F.q,oninput:e=>{F.q=e.target.value;draw()}}),
       pickSel('Type',[['','All types'],...TYPES.filter(t=>all.some(i=>i.type==t))],F.type,v=>{F.type=v;draw()}),pickSel('Color',[['','All colors'],...colors],F.color,v=>{F.color=v;draw()}),
       pickSel('Sort',[['new','Newest first'],['un','Least used in looks'],['hi','Price, high to low'],['lo','Price, low to high'],['az','Name, A to Z']],F.sort,v=>{F.sort=v;draw()})),
     odd.slice(0,1).map(i=>{const t=typeOf(i.name);return el('div',{class:'note'},el('span',{text:`“${i.name}” is filed under ${i.type}. Move it to ${t}?`}),el('span',{class:'flex push'},el('button',{class:'go',text:'Move to '+t,onclick:()=>patch('items',i.id,{type:t}).catch(e=>say(saveFail(e)))}),el('button',{text:'Keep',onclick:()=>patch('items',i.id,{typeOk:true}).catch(e=>say(saveFail(e)))})))})),
-    ...(!all.length?[el('div',{class:'wrap'},el('div',{class:'empty'},el('h2',{text:'Nothing in here yet'}),el('p',{text:'Choose pieces from the master wardrobe. They stay in the master too.'}),el('button',{class:'go',text:'Choose pieces',onclick:()=>editSub(sub)})))]:l.length?sections(l):[el('div',{class:'wrap'},el('p',{class:'q',style:'padding:40px 0',text:'No pieces match. Clear the search or filters to see everything.'}))]));
-  p.querySelectorAll('.bar').forEach((b,i)=>b.scrollLeft=slid[i]||0);
+    ...(!all.length?[el('div',{class:'wrap'},el('div',{class:'empty'},el('h2',{text:'Nothing in here yet'}),el('p',{text:'Choose pieces from the master wardrobe. They stay in the master too.'}),el('button',{class:'go',text:'Choose pieces',onclick:()=>editSub(sub)})))]:l.length?view=='rack'?rack(l):sections(l):[el('div',{class:'wrap'},el('p',{class:'q',style:'padding:40px 0',text:'No pieces match. Clear the search or filters to see everything.'}))]));
+  if(p.dataset.was==view+F.sub+l.length)p.querySelectorAll(BARS).forEach((b,i)=>b.scrollLeft=slid[i]||0);p.dataset.was=view+F.sub+l.length;
+  {const b=p.querySelector('.subs'),c=b.querySelector('[aria-pressed=true]');if(c.offsetLeft-b.offsetLeft+c.offsetWidth>b.scrollLeft+b.clientWidth||c.offsetLeft-b.offsetLeft<b.scrollLeft)b.scrollLeft=c.offsetLeft-b.offsetLeft-60}
   if(focus!=null&&$('q')){$('q').focus();$('q').setSelectionRange(focus,focus)}}
 
 /* ---------- looks ---------- */

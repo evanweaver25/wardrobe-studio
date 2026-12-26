@@ -16,10 +16,10 @@ const FILES = {
   "app/icons/maskable-512.png": "sha256-XLXhF2e5fTN8dnZCe1zXpsk1qwkjiYUZIIjWpAjkUHk=",
   "app/ort-wasm-simd-threaded.mjs": "sha256-MN2FHZwAYilAUA9x3dL/iCDFy2UnCBYIAXW5WHBThag=",
   "app/ort.mjs": "sha256-5TOS6l8OZUrPGGbBZWSzQGYe1dI49pLDwr1AuUD5JKI=",
-  "app/platform.js": "sha256-gFyuEHhxVhU5/5fmsqcUAHhXr35T7T1nEKnTlP1iatE=",
+  "app/platform.js": "sha256-0w0rkrCKne2r3xqDAPzAoLJZ6UkLzUcYVpjjLgKw8cc=",
   "board.js": "sha256-HT82xCgIhJ7GB8GEQWO2NvQbUI/5v+GHCGFzkfYqpbs=",
   "cart.js": "sha256-e/OubRj0EeYU9BRrPTQlD8dvLF+I0SxknnzPgjjuHRU=",
-  "closet/closet.json": "sha256-+lgh5KbNVlI6YcwQ2fwzGWva1vvOOHTq3jglgvt/0sI=",
+  "closet/closet.json": "sha256-TaHAuu/UWT3hHnVBD8Tm7tBrOtJZauYqkzMrVplCNaE=",
   "closet/photos/0072c43ced49b9b8dea6ec9bfc8916cc.webp": "sha256-5Lx+qkCcToR46YKiIOAYH3QSps7tHWB0rM3SMfYQ9LE=",
   "closet/photos/00e742919f1b8e659d97c30bfe70270d.webp": "sha256-sAlyfhQY9sKhXYmgN7eN/KwatdjrVLFD8A7punX0DWQ=",
   "closet/photos/0326688b2138fa6e6b7f632a4b568cca.webp": "sha256-cMOPj6zY7VepvUWgMG2Alu3zqE3e3OwM/mVJt9F6rMw=",
@@ -32,6 +32,7 @@ const FILES = {
   "closet/photos/0c9443da5f70d7e4e305ffe79a195185.webp": "sha256-KkRWut6nwUWTl+BpsGTpqS4UW0lkHRLMIZTEq3+qkR4=",
   "closet/photos/0d42991499594d8cd3c0165c01521365.webp": "sha256-HTHtSTmvJuLict16ssh/KLbQ5zYob1hfwLZEx/0ITpU=",
   "closet/photos/0de785abb6942dbd97ce2f4523c3ed08.webp": "sha256-SrtF/3N5y3IvCIYiFNbH/nzvmuShksBC1nzJfscWyy8=",
+  "closet/photos/10612fb3824c6d62dadf188517e152ce.webp": "sha256-sF6KUDoBmeHEGYfDZzQMiWShM9bhjfAMe/pvEwX6cqc=",
   "closet/photos/119b53e1977a16555577083de51d90a8.webp": "sha256-vVKR3/+DuCUEeiiLYtO1xIsJ39YlgFbHseAc6+jAbfk=",
   "closet/photos/12f60aef152d0a6cd781702fccd79e9b.webp": "sha256-Gw4oLKZLmRl3S1pC1XEJrEhRl9MnIQ2Z+lHiiYbz1O0=",
   "closet/photos/14ef12ac74bc7eaeec9b2a9a3806a07e.webp": "sha256-XMn6ez+EZtGLmCurJwexwsqxw5toWdCGL2Y1A60plPQ=",
@@ -41,6 +42,7 @@ const FILES = {
   "closet/photos/1d64cbadcfb1d332919ef312e194835a.webp": "sha256-VOOAIvpAm4vavaPKLOwF8E9LW+TLKQTMK+tdgaD9PYI=",
   "closet/photos/1e56c898ca4a8d8eb3df020efb493ace.webp": "sha256-kHSIaJ/eJQ11rdvUbjBulPESproipvN4fP/leujt+4w=",
   "closet/photos/1ec937980ce4beecabda7e736f6fe281.webp": "sha256-l4tjw1BXFsO+y7/an4T3sJceG3KO+noeQ4xJEsmuobU=",
+  "closet/photos/209b3166aed958f5de38854029e4a08d.webp": "sha256-tBZ8cw25lNtemyM3DVzVryhKWYo5PAzu9zzNClGrM+E=",
   "closet/photos/3b48eed992c11a27b709eab9c44191e9.webp": "sha256-4zTPNOyqqPTXSkD2OYR/NwI6RQ++bo+eQnu6fFrc7I8=",
   "closet/photos/3d32b3f7f32e572d8675cb506ac7c3bc.webp": "sha256-TUxAHA8CY1aRz0z9EpCU7ehHsgsC7IvqHhpOxnteI3o=",
   "closet/photos/46c5a47a742943e5b502ea33baebe35e.webp": "sha256-z6I0DQt/ql9WexneM+WLuXmvwR7u9tF4ymmaRBzLW8E=",
@@ -50,6 +52,7 @@ const FILES = {
   "closet/photos/54a5baa62f32cdb32cc3e8e81c1ed682.webp": "sha256-foBQmGQ5XmFu0HyXyIwgqru/89651P9vkzmzDUsAuHY=",
   "closet/photos/5886b54bacdb9de8bf983bc71c10cae8.webp": "sha256-sYWy2LRhPmUPbDY389K/k8TvRiZGobTMpNKqlrO4zAw=",
   "closet/photos/5adb4e54213d76384aa5ddaa292db540.webp": "sha256-iiWa4tR98Hh+Jb4I6eEITOMKc9Z1HJYLvmV0yaee/to=",
+  "closet/photos/5af2efac9d05520a6eee9c4e88a7a306.webp": "sha256-t8R6jB4UqxvdAHdDb9Jx+9FFdZKqbCRkapwgiJlhVeE=",
   "closet/photos/5d39e24403e1a29f06f6a76ee30c1655.webp": "sha256-FkwOGpzYq3dn82l3oBlTwtI4inK6n/STkNXE5OssUrA=",
   "closet/photos/5ece36e212a165c7c9a77b1f06707877.webp": "sha256-3Mr/gGU2Vhj2Xs/rWpceJawbcpqprZUAVK/+6oFeQog=",
   "closet/photos/61cfa004132781f3ab76f09ccf6c8aaf.webp": "sha256-2fF3KUZgI/PM1B9FMPAT6q+J4YHfAPVAm8L08o7pE4M=",
@@ -76,6 +79,7 @@ const FILES = {
   "closet/photos/c8100654a0f3dbfb91e6807a884ae396.webp": "sha256-PdJt0kkaLCPBJ6tuPEh8cpvXW/i3tIlYJcgoCMgPOcI=",
   "closet/photos/c83c9c8b026986619d0a843876f81e0c.webp": "sha256-Cs/6QPrGDIpU3IGRDdIei+26lZuDlhNNM0BtD0vh/ek=",
   "closet/photos/c96ab4c9fb48d90030606fe258b0842c.webp": "sha256-Zq6bMJ0on/O8qmO1hjXzB+/lqu9R0mXYu7aD0flxX4c=",
+  "closet/photos/cb2b5794b9b0db0971dca67a1c453bb9.webp": "sha256-iXW1UxLCdlFKPmu9xtMO94L6cvQSQexvpsNmbdZVUYE=",
   "closet/photos/cc40781ded9d18b60c51167e7469af5f.webp": "sha256-3D3CXvTsqTuexngbgxI5XBlcbB+cQQFWe0nK0CEPiXI=",
   "closet/photos/cd2e4882bcb428c67da7a17a3059e53e.webp": "sha256-FUqFsBnRMn8Nehb+e6cOq4qKLsYxbNxcQxZ8/G7h8sI=",
   "closet/photos/d32ee474761ac75482dcd475215a90c4.webp": "sha256-i+OV5rqKbWKkkKuFizD0+C01RRNrYqFgdyCIkzb2s10=",
@@ -89,6 +93,7 @@ const FILES = {
   "closet/photos/f41e28a4c55f596197a7772a5b257cb3.webp": "sha256-eJs0NXwiR+fQGsWLFlIXynVcXBhcU/H3zogv4yVvaWA=",
   "closet/photos/f43af41dd4d5b2d62e55d23a45844afd.webp": "sha256-TPMa+0iZFRpxQnptbyYHLZuj/daT65MvRtA9A3mXqG8=",
   "closet/photos/f6ee42cb5d4730d64bc395f8078fdae0.webp": "sha256-rLR3aJtrwkMqFS2gQ2UKhi2csIaOK9qTQdJfKOIytKU=",
+  "closet/photos/f831c0f097882c6088c5eba392e4c43c.webp": "sha256-6eDf7jq2hj0Pap8C6OLtvXAVjvEwgwCb9RrKd+OIBeM=",
   "closet/photos/f9de1a477b86c5c051924ec87510d4df.webp": "sha256-MG48bl3z1VhRS1djrM88hlJH6T+4ub2/FwpfnP1S5mo=",
   "cutout.onnx": "sha256-MJyEaSWN2nQnk9zg6+qObdOTF0+Jk0cz7MixTHb03dg=",
   "index.html": "sha256-J8Grv0DIcZFWeG7Ik2h3N/YRFzf9S2/W4HLBUqha9zQ=",
@@ -98,12 +103,12 @@ const FILES = {
   "manifest.webmanifest": "sha256-qBqJ4xJ7zYEMg5T/Gtl6InYHs8YLt7RJPR3Fni2aGQQ=",
   "ort.wasm": "sha256-ca7wSVnFwbbeRhtlOOIFjjBmEANKharSdC0Mf9RTP+Q=",
   "price.js": "sha256-GJl7RXVg06XX2OKmX8BM6RatOEgSbQ+6lME1m1100ks=",
-  "tags.js": "sha256-rQcFxxvO7ua66XU9E+xS0+6FLq8js29XdQBrlDdNDGo=",
+  "tags.js": "sha256-F2WcoN2OJmr/OqRn1YLBdKNrPA+2lon+x9+wO6YfcDw=",
   "type.onnx": "sha256-KcxiqlzgcDAT4/NGXWp0T8O0l49BwahpHdtK6FdfsL4=",
   "vision.js": "sha256-9jimoOD1h/HXAPtib81d9ctsi5BbPbrnX8a8Hdt8Nak="
 };
 const PREFIX = 'wardrobe-studio-app-',
-  CACHE = PREFIX + '1.8.0-dfb9c9623e',
+  CACHE = PREFIX + '1.9.0-725400b1f5',
   full = path => new URL(path, self.registration.scope).href,
   LIST = full('__files');
 
@@ -115,7 +120,7 @@ self.addEventListener('install', e => e.waitUntil((async () => {
   try {
     await Promise.all(Object.entries(FILES).map(async ([path, integrity]) => {
       for (const [c, list] of old) if (list[path] === integrity) { const r = await c.match(full(path)); if (r) return cache.put(full(path), r); }
-      const r = await fetch(full(path) + '?v=1.8.0-dfb9c9623e', { cache: 'reload', integrity });
+      const r = await fetch(full(path) + '?v=1.9.0-725400b1f5', { cache: 'reload', integrity });
       if (!r.ok) throw new Error(path);
       await cache.put(full(path), r);
     }));

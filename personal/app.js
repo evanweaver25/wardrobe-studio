@@ -109,11 +109,11 @@ const subBar=()=>{const chip=(id,t,n)=>el('button',{'aria-pressed':String(F.sub=
   return el('div',{class:'bar subs',role:'group','aria-label':'Collections'},chip('','All',S.items.length),subs().map(s=>chip(s.id,s.name,inSub(s).length)),el('button',{'aria-label':'New collection',text:'+ New',onclick:()=>editSub(null)}))};
 
 /* ---------- nothing here yet ---------- */
-const welcome=()=>el('div',{class:'empty'},el('h1',{text:'Start with one piece'}),el('p',{text:'Lay something flat or hang it up and take a photo. The background comes off on your phone, and nothing is uploaded.'}),el('button',{class:'go',text:'Add my first piece',onclick:pickFile}),el('p',{class:'sm',text:'Want to look around first? The sample closet has 70 pieces and some made-up wear history. You can remove it in one tap.'}),el('button',{text:'Try the sample closet',onclick:e=>{e.target.disabled=true;e.target.textContent='Filling the closet…';run(sample(),'Sample closet added. Remove it any time in Settings.')}}));
+const welcome=()=>el('div',{class:'empty'},el('h1',{text:'Start with one piece'}),el('p',{text:'Lay something flat or hang it up and take a photo. The background comes off on your phone, and nothing is uploaded.'}),el('button',{class:'go',text:'Add my first piece',onclick:pickFile}),el('p',{class:'sm',text:'Want to look around first? The sample closet has 75 pieces and some made-up wear history. You can remove it in one tap.'}),el('button',{text:'Try the sample closet',onclick:e=>{e.target.disabled=true;e.target.textContent='Filling the closet…';run(sample(),'Sample closet added. Remove it any time in Settings.')}}));
 let filling=false;
 async function sample(){filling=true;try{await fillSample()}finally{filling=false;draw()}}
 // Someone who took the sample earlier can add the pieces that came later, in one tap. The newest batch already here is written on its pieces
-const batch=()=>S.items.reduce((m,i)=>i.sample?Math.max(m,i.batch||1):m,0),SAMPLE=2;
+const batch=()=>S.items.reduce((m,i)=>i.sample?Math.max(m,i.batch||1):m,0),SAMPLE=3;
 async function moreSample(){filling=true;try{const c=await window.claude.sample(batch());if(!c)return;for(const[id,d]of c.items)await put('items',id,d);const got=new Set(c.items.map(i=>i[0]));
   for(const[id,s]of c.subs){const m=byId('subs',id);if(m)await patch('subs',id,{pieces:[...new Set([...m.pieces,...s.pieces.filter(i=>got.has(i))])]})}
   for(const[id,d]of c.looks)if(!byId('looks',id)&&d.pieces.some(p=>got.has(p.id))&&d.pieces.every(p=>byId('items',p.id)))await put('looks',id,d)}finally{filling=false;draw()}}

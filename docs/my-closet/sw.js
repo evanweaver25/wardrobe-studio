@@ -2,7 +2,7 @@
    fingerprint, so a copy is only ever complete and from one version: a file that does not match fails the download, and the
    old copy carries on. Files that did not change are taken from the old copy, so most updates are small. */
 const FILES = {
-  "app.js": "sha256-H5sB5dpQMba43xenFzzuO02cSFzw42LSqMak9BYkgp4=",
+  "app.js": "sha256-eHCzIpisyEtuSkv9geqnG+cyCJvS/buqGoy7NNl3+V0=",
   "app/app.css": "sha256-FN9XrFD07Zavfs7Ad16puk1d0y0laMGqpm8n0UkkjAA=",
   "app/fonts/OFL-Jost.txt": "sha256-GvNDik1fDtK9vFdRpaZ+v21TczQWEYS3+7aFA+8OoMU=",
   "app/fonts/OFL-Playfair-Display.txt": "sha256-VmvoFPjpbpPfoWEBMxVX62tUZ+ngP2J8CRD+k8oSMA4=",
@@ -16,7 +16,7 @@ const FILES = {
   "app/icons/maskable-512.png": "sha256-QBvzrTrX8314wFPeVEkDDzTr5oxVXbG/kXYACbs9OHg=",
   "app/ort-wasm-simd-threaded.mjs": "sha256-MN2FHZwAYilAUA9x3dL/iCDFy2UnCBYIAXW5WHBThag=",
   "app/ort.mjs": "sha256-5TOS6l8OZUrPGGbBZWSzQGYe1dI49pLDwr1AuUD5JKI=",
-  "app/platform.js": "sha256-zZUITr7kMS+VgziN0+i52GsAFBH5eewXvVidscMKclE=",
+  "app/platform.js": "sha256-toVwD2ajNAK6X7lsDUp5O4Py0FmvC38pYzmPIzNb0Eo=",
   "board.js": "sha256-HT82xCgIhJ7GB8GEQWO2NvQbUI/5v+GHCGFzkfYqpbs=",
   "cutout.onnx": "sha256-MJyEaSWN2nQnk9zg6+qObdOTF0+Jk0cz7MixTHb03dg=",
   "days.js": "sha256-Sa0Qj9JxoH05gKHYmITn2CKfBTsdaBK6BDdc8LFgHSw=",
@@ -26,7 +26,7 @@ const FILES = {
   "ort.wasm": "sha256-ca7wSVnFwbbeRhtlOOIFjjBmEANKharSdC0Mf9RTP+Q=",
   "picture.js": "sha256-/XqV4CJV3Z3vnYGQdZ6cTRvEjq3OKKr7vTid86ZA/tI=",
   "price.js": "sha256-GJl7RXVg06XX2OKmX8BM6RatOEgSbQ+6lME1m1100ks=",
-  "sample/closet.json": "sha256-yy8TKJNnI/Eb80yCWF5F0ZKVJ85xJJaNJAi79MMTyWw=",
+  "sample/closet.json": "sha256-DXhbhrOvTBaupPEAsyAP9NzNVFNQyMOVzL+O+IqV8Lo=",
   "sample/photos/0072c43ced49b9b8dea6ec9bfc8916cc.webp": "sha256-5Lx+qkCcToR46YKiIOAYH3QSps7tHWB0rM3SMfYQ9LE=",
   "sample/photos/00e742919f1b8e659d97c30bfe70270d.webp": "sha256-sAlyfhQY9sKhXYmgN7eN/KwatdjrVLFD8A7punX0DWQ=",
   "sample/photos/0326688b2138fa6e6b7f632a4b568cca.webp": "sha256-cMOPj6zY7VepvUWgMG2Alu3zqE3e3OwM/mVJt9F6rMw=",
@@ -39,6 +39,7 @@ const FILES = {
   "sample/photos/0c9443da5f70d7e4e305ffe79a195185.webp": "sha256-KkRWut6nwUWTl+BpsGTpqS4UW0lkHRLMIZTEq3+qkR4=",
   "sample/photos/0d42991499594d8cd3c0165c01521365.webp": "sha256-HTHtSTmvJuLict16ssh/KLbQ5zYob1hfwLZEx/0ITpU=",
   "sample/photos/0de785abb6942dbd97ce2f4523c3ed08.webp": "sha256-SrtF/3N5y3IvCIYiFNbH/nzvmuShksBC1nzJfscWyy8=",
+  "sample/photos/10612fb3824c6d62dadf188517e152ce.webp": "sha256-sF6KUDoBmeHEGYfDZzQMiWShM9bhjfAMe/pvEwX6cqc=",
   "sample/photos/119b53e1977a16555577083de51d90a8.webp": "sha256-vVKR3/+DuCUEeiiLYtO1xIsJ39YlgFbHseAc6+jAbfk=",
   "sample/photos/12f60aef152d0a6cd781702fccd79e9b.webp": "sha256-Gw4oLKZLmRl3S1pC1XEJrEhRl9MnIQ2Z+lHiiYbz1O0=",
   "sample/photos/14ef12ac74bc7eaeec9b2a9a3806a07e.webp": "sha256-XMn6ez+EZtGLmCurJwexwsqxw5toWdCGL2Y1A60plPQ=",
@@ -48,6 +49,7 @@ const FILES = {
   "sample/photos/1d64cbadcfb1d332919ef312e194835a.webp": "sha256-VOOAIvpAm4vavaPKLOwF8E9LW+TLKQTMK+tdgaD9PYI=",
   "sample/photos/1e56c898ca4a8d8eb3df020efb493ace.webp": "sha256-kHSIaJ/eJQ11rdvUbjBulPESproipvN4fP/leujt+4w=",
   "sample/photos/1ec937980ce4beecabda7e736f6fe281.webp": "sha256-l4tjw1BXFsO+y7/an4T3sJceG3KO+noeQ4xJEsmuobU=",
+  "sample/photos/209b3166aed958f5de38854029e4a08d.webp": "sha256-tBZ8cw25lNtemyM3DVzVryhKWYo5PAzu9zzNClGrM+E=",
   "sample/photos/3b48eed992c11a27b709eab9c44191e9.webp": "sha256-4zTPNOyqqPTXSkD2OYR/NwI6RQ++bo+eQnu6fFrc7I8=",
   "sample/photos/3d32b3f7f32e572d8675cb506ac7c3bc.webp": "sha256-TUxAHA8CY1aRz0z9EpCU7ehHsgsC7IvqHhpOxnteI3o=",
   "sample/photos/46c5a47a742943e5b502ea33baebe35e.webp": "sha256-z6I0DQt/ql9WexneM+WLuXmvwR7u9tF4ymmaRBzLW8E=",
@@ -57,6 +59,7 @@ const FILES = {
   "sample/photos/54a5baa62f32cdb32cc3e8e81c1ed682.webp": "sha256-foBQmGQ5XmFu0HyXyIwgqru/89651P9vkzmzDUsAuHY=",
   "sample/photos/5886b54bacdb9de8bf983bc71c10cae8.webp": "sha256-sYWy2LRhPmUPbDY389K/k8TvRiZGobTMpNKqlrO4zAw=",
   "sample/photos/5adb4e54213d76384aa5ddaa292db540.webp": "sha256-iiWa4tR98Hh+Jb4I6eEITOMKc9Z1HJYLvmV0yaee/to=",
+  "sample/photos/5af2efac9d05520a6eee9c4e88a7a306.webp": "sha256-t8R6jB4UqxvdAHdDb9Jx+9FFdZKqbCRkapwgiJlhVeE=",
   "sample/photos/5d39e24403e1a29f06f6a76ee30c1655.webp": "sha256-FkwOGpzYq3dn82l3oBlTwtI4inK6n/STkNXE5OssUrA=",
   "sample/photos/5ece36e212a165c7c9a77b1f06707877.webp": "sha256-3Mr/gGU2Vhj2Xs/rWpceJawbcpqprZUAVK/+6oFeQog=",
   "sample/photos/61cfa004132781f3ab76f09ccf6c8aaf.webp": "sha256-2fF3KUZgI/PM1B9FMPAT6q+J4YHfAPVAm8L08o7pE4M=",
@@ -83,6 +86,7 @@ const FILES = {
   "sample/photos/c8100654a0f3dbfb91e6807a884ae396.webp": "sha256-PdJt0kkaLCPBJ6tuPEh8cpvXW/i3tIlYJcgoCMgPOcI=",
   "sample/photos/c83c9c8b026986619d0a843876f81e0c.webp": "sha256-Cs/6QPrGDIpU3IGRDdIei+26lZuDlhNNM0BtD0vh/ek=",
   "sample/photos/c96ab4c9fb48d90030606fe258b0842c.webp": "sha256-Zq6bMJ0on/O8qmO1hjXzB+/lqu9R0mXYu7aD0flxX4c=",
+  "sample/photos/cb2b5794b9b0db0971dca67a1c453bb9.webp": "sha256-iXW1UxLCdlFKPmu9xtMO94L6cvQSQexvpsNmbdZVUYE=",
   "sample/photos/cc40781ded9d18b60c51167e7469af5f.webp": "sha256-3D3CXvTsqTuexngbgxI5XBlcbB+cQQFWe0nK0CEPiXI=",
   "sample/photos/cd2e4882bcb428c67da7a17a3059e53e.webp": "sha256-FUqFsBnRMn8Nehb+e6cOq4qKLsYxbNxcQxZ8/G7h8sI=",
   "sample/photos/d32ee474761ac75482dcd475215a90c4.webp": "sha256-i+OV5rqKbWKkkKuFizD0+C01RRNrYqFgdyCIkzb2s10=",
@@ -96,13 +100,14 @@ const FILES = {
   "sample/photos/f41e28a4c55f596197a7772a5b257cb3.webp": "sha256-eJs0NXwiR+fQGsWLFlIXynVcXBhcU/H3zogv4yVvaWA=",
   "sample/photos/f43af41dd4d5b2d62e55d23a45844afd.webp": "sha256-TPMa+0iZFRpxQnptbyYHLZuj/daT65MvRtA9A3mXqG8=",
   "sample/photos/f6ee42cb5d4730d64bc395f8078fdae0.webp": "sha256-rLR3aJtrwkMqFS2gQ2UKhi2csIaOK9qTQdJfKOIytKU=",
+  "sample/photos/f831c0f097882c6088c5eba392e4c43c.webp": "sha256-6eDf7jq2hj0Pap8C6OLtvXAVjvEwgwCb9RrKd+OIBeM=",
   "sample/photos/f9de1a477b86c5c051924ec87510d4df.webp": "sha256-MG48bl3z1VhRS1djrM88hlJH6T+4ub2/FwpfnP1S5mo=",
-  "tags.js": "sha256-rQcFxxvO7ua66XU9E+xS0+6FLq8js29XdQBrlDdNDGo=",
+  "tags.js": "sha256-F2WcoN2OJmr/OqRn1YLBdKNrPA+2lon+x9+wO6YfcDw=",
   "type.onnx": "sha256-KcxiqlzgcDAT4/NGXWp0T8O0l49BwahpHdtK6FdfsL4=",
   "vision.js": "sha256-9jimoOD1h/HXAPtib81d9ctsi5BbPbrnX8a8Hdt8Nak="
 };
 const PREFIX = 'my-closet-app-',
-  CACHE = PREFIX + '1.2.0-e218679790',
+  CACHE = PREFIX + '1.3.0-866635f179',
   full = path => new URL(path, self.registration.scope).href,
   LIST = full('__files');
 
@@ -114,7 +119,7 @@ self.addEventListener('install', e => e.waitUntil((async () => {
   try {
     await Promise.all(Object.entries(FILES).map(async ([path, integrity]) => {
       for (const [c, list] of old) if (list[path] === integrity) { const r = await c.match(full(path)); if (r) return cache.put(full(path), r); }
-      const r = await fetch(full(path) + '?v=1.2.0-e218679790', { cache: 'reload', integrity });
+      const r = await fetch(full(path) + '?v=1.3.0-866635f179', { cache: 'reload', integrity });
       if (!r.ok) throw new Error(path);
       await cache.put(full(path), r);
     }));

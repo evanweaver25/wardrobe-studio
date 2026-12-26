@@ -39,7 +39,7 @@ const looks = c.data.looks.map(([id, { status, wardrobe, ...d }]) => [id, { ...d
 mkdirSync(join(OUT, 'sample'));
 cpSync('closet/photos', join(OUT, 'sample/photos'), { recursive: true });
 const at = Date.UTC(2026, 11, 26); // a fixed day, so the same closet always builds to the same file
-for (const [i, [, d]] of items.entries()) d.added = at - (i % 3 ? 40 : 130) * 864e5 - i * 6e4, d.batch = /^c4-/.test(items[i][0]) ? 2 : 1;
+for (const [i, [, d]] of items.entries()) d.added = at - (i % 3 ? 40 : 130) * 864e5 - i * 6e4, d.batch = { c4: 2, c5: 3 }[items[i][0].split('-')[0]] || 1; // which update a piece arrived in
 writeFileSync(join(OUT, 'sample/closet.json'), JSON.stringify({
   batch: Math.max(...items.map(([, d]) => d.batch)), items, looks, subs: c.data.subs.map(([id, d]) => [id, { ...d, sample: true }]),
   wears: [1, 2, 4, 5, 7, 9, 12, 16, 20, 25].map((back, i) => [back, looks[(i * 2) % looks.length][0]]),

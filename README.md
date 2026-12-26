@@ -1,6 +1,6 @@
 # Wardrobe studio
 
-A wardrobe app for stylists, with The High Profile branding. Photograph a piece, the background comes off on the device, then build client wardrobes, lay out looks, export a lookbook PDF and fill store carts.
+A wardrobe app for stylists, with The High Profile branding. Photograph a piece, the background comes off on the device, then sort the master wardrobe into sub wardrobes such as Winter or Beach, build client wardrobes, lay out looks, export a lookbook PDF and fill store carts.
 
 There is no account, server or paid AI. It is a static site that installs to a phone's home screen and works offline.
 
@@ -34,7 +34,7 @@ Then open http://localhost:8000. Installing and offline use need `https` or `loc
 
 ## The shared closet
 
-`closet/` holds the pieces, photos and looks that everyone with the link sees. To change it, tap **Back up** in the app, then:
+`closet/` holds the pieces, photos, sub wardrobes and looks that everyone with the link sees. To change it, tap **Back up** in the app, then:
 
 ```sh
 node share.mjs "Wardrobe backup.json" && node build.mjs 1.2.1   # then commit and push

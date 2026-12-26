@@ -5,13 +5,13 @@
 (() => {
   if (window.claude?.use) return;
   const $ = id => document.getElementById(id);
-  const COLS = ['items', 'wardrobes', 'looks', 'cart', 'settings'];
-  const VERSION = '1.2.0';
+  const COLS = ['items', 'subs', 'wardrobes', 'looks', 'cart', 'settings'];
+  const VERSION = '1.3.0';
   const clone = v => JSON.parse(JSON.stringify(v));
 
   /* ---------- IndexedDB ---------- */
   const opened = new Promise((ok, no) => {
-    const r = indexedDB.open('wardrobe-studio', 3);
+    const r = indexedDB.open('wardrobe-studio', 4);
     r.onupgradeneeded = () => { for (const s of [...COLS, 'photos', 'shared']) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s); };
     r.onsuccess = () => { r.result.onversionchange = () => r.result.close(); ok(r.result); }; r.onerror = () => no(r.error);
   });
@@ -154,7 +154,7 @@
       for (const [id, p] of photos) show(id, p);
       for (const c of COLS) await changed(c);
       const n = Object.fromEntries(rows.map(([c, l]) => [c, l.length]));
-      say(`Restored ${count(n.items, 'piece')}, ${count(n.wardrobes, 'client wardrobe')} and ${count(n.looks, 'look')}.`); scrollTo(0, 0);
+      say(`Restored ${count(n.items, 'piece')}, ${count(n.subs, 'sub wardrobe')}, ${count(n.wardrobes, 'client wardrobe')} and ${count(n.looks, 'look')}.`); scrollTo(0, 0);
       navigator.storage?.persist?.();
     } catch (e) { console.error(e); say(/format|JSON|photo/.test(e.message + e.name) || e instanceof SyntaxError ? 'That file is not a Wardrobe studio backup. Nothing was changed.' : 'The backup could not be restored. Nothing was changed. Check that this device has free space.'); }
   };
@@ -162,7 +162,7 @@
   $('bkReset').onclick = async () => {
     const b = $('bkReset'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to drop your changes'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Reset to shared closet'; }, 5000); return; }
     try {
-      await tx(['items', 'wardrobes', 'looks', 'cart', 'photos', 'shared'], 'readwrite', t => ['items', 'wardrobes', 'looks', 'cart', 'photos', 'shared'].forEach(s => t.objectStore(s).clear()));
+      await tx(['items', 'subs', 'wardrobes', 'looks', 'cart', 'photos', 'shared'], 'readwrite', t => ['items', 'subs', 'wardrobes', 'looks', 'cart', 'photos', 'shared'].forEach(s => t.objectStore(s).clear()));
       await applyShared(true); location.reload();
     } catch (e) { console.error(e); say('The reset did not finish. Try again.'); }
   };

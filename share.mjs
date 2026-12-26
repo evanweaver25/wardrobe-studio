@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const b = JSON.parse(readFileSync(process.argv[2], 'utf8')), OUT = join(dirname(fileURLToPath(import.meta.url)), 'closet');
 if (b.app !== 'wardrobe-studio') throw new Error('not a Wardrobe studio backup');
 const pub = w => /\(example\)$/.test(w.client || '') ? w : { ...w, client: '', brief: '', budget: null, sizes: { top: '', bottom: '', shoe: '' } };
-const data = { items: b.data.items, wardrobes: b.data.wardrobes.map(([id, w]) => [id, pub(w)]), looks: b.data.looks };
+const data = { items: b.data.items, subs: b.data.subs || [], wardrobes: b.data.wardrobes.map(([id, w]) => [id, pub(w)]), looks: b.data.looks };
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(OUT, 'photos'), { recursive: true });
 const photos = {};
@@ -23,4 +23,4 @@ const text = JSON.stringify({ data, photos }), rev = createHash('sha256').update
 writeFileSync(join(OUT, 'closet.json'), JSON.stringify({ rev, data, photos }, null, 1));
 const names = b.data.wardrobes.map(([, w]) => w.client).filter(c => c && !/\(example\)$/.test(c));
 const open = JSON.stringify(data); for (const n of names) if (new RegExp(`\\b${n.replace(/[^\w ]/g, '.')}\\b`, 'i').test(open)) console.warn(`Check this: "${n}" still appears in the shared closet`);
-console.log(`closet/ has ${data.items.length} pieces, ${data.wardrobes.length} wardrobes, ${data.looks.length} looks, revision ${rev}`);
+console.log(`closet/ has ${data.items.length} pieces, ${data.subs.length} sub wardrobes, ${data.wardrobes.length} client wardrobes, ${data.looks.length} looks, revision ${rev}`);

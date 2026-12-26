@@ -1,5 +1,5 @@
 {
- "rev": "7360acb55972",
+ "rev": "5e64537ed5df",
  "data": {
   "items": [
    [
@@ -1750,6 +1750,58 @@
       }
      ],
      "checked": 1798241000000
+    }
+   ]
+  ],
+  "subs": [
+   [
+    "sub-winter",
+    {
+     "name": "Winter",
+     "pieces": [
+      "add01sportcoat",
+      "add03sweater",
+      "cat-flannel",
+      "b3-keystone",
+      "b3-faherty",
+      "b3-filson",
+      "cat-bomber",
+      "b3-mlover",
+      "b3-raven",
+      "cat-charcoal",
+      "b3-mott",
+      "cat-chelsea",
+      "cat-captoe",
+      "cat-beanie",
+      "b3-mlbeanie",
+      "cat-walnutcap",
+      "b3-goorin",
+      "cat-scarf",
+      "cat-sock"
+     ],
+     "added": 1798240000001
+    }
+   ],
+   [
+    "sub-beach",
+    {
+     "name": "Beach",
+     "pieces": [
+      "add04tee",
+      "b3-tctee",
+      "add02oxford",
+      "cat-chino",
+      "b3-koio",
+      "b3-flame",
+      "b3-paros",
+      "b3-ebbets",
+      "cat-khakicap",
+      "b3-raen",
+      "b3-miansai",
+      "cat-canvasbag",
+      "b3-monos"
+     ],
+     "added": 1798240000002
     }
    ]
   ],

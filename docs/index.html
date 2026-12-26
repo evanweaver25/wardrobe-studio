@@ -42,6 +42,7 @@ nav button{font-size:14px;padding:4px 0;display:grid;justify-items:center;gap:1p
 <style>
 main{padding-top:clamp(22px,4vw,44px)}.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;margin-bottom:20px}.head p{color:var(--grey)}.head select{width:auto;border-radius:23px;padding:0 16px}.head>div{flex:1 1 150px}
 .bar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;margin-bottom:8px}.bar>*{flex:none}.bar select,.bar input{width:auto;border-radius:23px;padding:0 16px}.bar input{width:170px}
+.subs{margin-bottom:18px}.subs{gap:6px}.subs button{padding:0 12px;font-size:15px;border-color:var(--line);background:#fff}.subs button span{color:var(--grey);font-weight:400}.subs [aria-pressed=true],.chips [aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}.subs [aria-pressed=true] span{color:#fff}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border-color:var(--line);background:#fff;padding:0 16px}
 .note{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--stone);padding:12px 16px;margin:10px 0}.note button{min-height:44px}
 .sec{padding-top:26px}.sec>h2{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}.sec>h2 span{font:400 16px Jost,sans-serif;color:var(--grey)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(165px,44%),1fr));gap:26px 14px}
@@ -108,6 +109,7 @@ dialog{border:0;padding:0;background:var(--paper);color:var(--navy);width:min(94
 <label>Brand<input id="fBrand" list="brands" autocomplete="off" placeholder="Optional"></label><datalist id="brands"></datalist>
 <div class="pair"><label>Price ($)<input id="fPrice" inputmode="decimal" autocomplete="off" placeholder="Optional"></label><label>Size<input id="fSize" autocomplete="off" placeholder="Optional"></label></div>
 <label id="pInL">Add to a client wardrobe<select id="fIn"></select></label>
+<div id="pSubL" role="group" aria-label="Sub wardrobes" hidden><p class="q sm" style="margin-bottom:6px">Sub wardrobes</p><div class="chips" id="pSub"></div></div>
 <p class="q sm" id="pUse" hidden></p><a id="visit" class="sm" target="_blank" rel="noopener" hidden style="color:inherit">Open website</a>
 <button type="button" id="pCheck" hidden style="justify-self:start">Get store price</button>
 <button type="button" id="pCart" hidden style="justify-self:start">Add to cart</button>
@@ -126,7 +128,13 @@ dialog{border:0;padding:0;background:var(--paper);color:var(--navy);width:min(94
 <div class="foot"><button type="button" data-x>Cancel</button><button class="go">Save wardrobe</button></div>
 <button type="button" class="bare del" id="wDel" hidden>Delete this wardrobe</button></form></dialog>
 
-<style>.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}.pick button{border:1px solid transparent;border-radius:0;padding:0;position:relative;white-space:normal;font-size:14px;font-weight:400;line-height:1.25}.pick button.on{border-color:var(--navy)}.pick .ph{aspect-ratio:1}</style>
+<style>.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}.pick button{display:grid;align-content:start;border:1px solid transparent;border-radius:0;padding:0;position:relative;white-space:normal;font-size:14px;font-weight:400;line-height:1.25}.pick button.on{border-color:var(--navy)}.pick .ph{aspect-ratio:1}</style>
+<dialog id="dSub" aria-labelledby="sT"><form id="sForm" class="pad" novalidate><h2 id="sT">New sub wardrobe</h2>
+<label>Name<input id="sName" autocomplete="off" maxlength="40" placeholder="Winter, Beach, Date night"></label>
+<div class="bar" style="margin:4px 0 0"><input id="sFind" type="search" placeholder="Search" aria-label="Search pieces"><select id="sType" aria-label="Type"></select></div><p class="q sm" id="sN" role="status"></p><div class="pick" id="sGrid"></div>
+<button type="button" class="bare del" id="sDel" hidden>Delete this sub wardrobe</button>
+<div class="foot"><p class="err" id="sErr" role="alert" hidden style="flex:1 0 100%"></p><button type="button" data-x>Cancel</button><button class="go">Save wardrobe</button></div></form></dialog>
+
 <dialog id="dPick" aria-labelledby="kT"><div class="pad"><h2 id="kT">Add pieces</h2><div class="bar"><input id="kFind" type="search" placeholder="Search" aria-label="Search pieces"><select id="kType" aria-label="Type"></select></div><div class="pick" id="kGrid"></div>
 <div class="foot"><button type="button" data-x>Cancel</button><button type="button" class="go" id="kGo">Add</button></div></div></dialog>
 
@@ -141,7 +149,7 @@ dialog{border:0;padding:0;background:var(--paper);color:var(--navy);width:min(94
 <div class="tools" id="bTools"><button id="bSug">Suggest pieces</button><button id="bMix">New layout</button><button id="bUndo">Undo</button></div>
 <div class="tools" id="bSel" hidden><button id="bLess" aria-label="Make smaller">Smaller</button><button id="bMore" aria-label="Make bigger">Bigger</button><button id="bSwap">Swap</button><button id="bOut">Remove</button></div></div>
 <div class="pad"><h2 id="lT">New look</h2><p class="sm q" id="bInfo"></p>
-<div class="bar" style="margin:0"><select id="bType" aria-label="Type of piece"></select></div><div class="strip" id="bStrip"></div>
+<div class="bar" style="margin:0"><select id="bSub" aria-label="Sub wardrobe"></select><select id="bType" aria-label="Type of piece"></select></div><div class="strip" id="bStrip"></div>
 <div class="pair"><label>Look name<input id="lName" autocomplete="off" placeholder="Gallery opening"></label><label>Occasion<input id="lOcc" list="occ" autocomplete="off" placeholder="Optional"></label></div>
 <datalist id="occ"><option>First date<option>Dinner<option>Work<option>Weekend<option>Travel<option>Photoshoot<option>Event<option>Outdoors</datalist>
 <div class="pair"><label>Client wardrobe<select id="lWard"></select></label><label>Status<select id="lStat"></select></label></div>

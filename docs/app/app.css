@@ -6,5 +6,5 @@
 #upBar{background:var(--navy);color:#fff}#upBar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-block:10px}#upBar span{flex:1 1 180px}
 #appUpdate{background:#fff;color:var(--navy);border-color:#fff}
 #dFile{height:auto;margin:auto}
-#dev{margin-top:48px;border-top:1px solid var(--line);padding-block:20px}#dev p{color:var(--grey);font-size:15px;max-width:60ch}#dev .flex{margin-top:12px}
-#inst{background:var(--stone);padding:16px;margin-bottom:20px}#inst h2{font-size:23px;margin-bottom:6px}#dev #inst p{color:var(--navy);font-size:16px}
+.set{padding:22px 0;border-top:1px solid var(--line);max-width:760px}.set h2{margin-bottom:8px}.set>p{color:var(--grey);max-width:60ch}.set>.flex{margin-top:14px}
+@media(max-width:700px){nav button{min-width:0;font-size:13px!important}}

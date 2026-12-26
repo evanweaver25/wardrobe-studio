@@ -2,8 +2,8 @@
    fingerprint, so a copy is only ever complete and from one version: a file that does not match fails the download, and the
    old copy carries on. Files that did not change are taken from the old copy, so most updates are small. */
 const FILES = {
-  "app.js": "sha256-pB+lv10oDWcb6nmt2dPWB+3C8sFyxrAN9r9lDa0l3Lg=",
-  "app/app.css": "sha256-HS/kQHosW9Tv5Jva5Prr6LK2urr2fhHvEt45tB9HD+o=",
+  "app.js": "sha256-H5sB5dpQMba43xenFzzuO02cSFzw42LSqMak9BYkgp4=",
+  "app/app.css": "sha256-FN9XrFD07Zavfs7Ad16puk1d0y0laMGqpm8n0UkkjAA=",
   "app/fonts/OFL-Jost.txt": "sha256-GvNDik1fDtK9vFdRpaZ+v21TczQWEYS3+7aFA+8OoMU=",
   "app/fonts/OFL-Playfair-Display.txt": "sha256-VmvoFPjpbpPfoWEBMxVX62tUZ+ngP2J8CRD+k8oSMA4=",
   "app/fonts/jost-latin-400-normal.woff2": "sha256-ng+43OEIyyWxtMZQ8wvVDZyt6YPf+4RecDUh1Z1q24E=",
@@ -16,11 +16,11 @@ const FILES = {
   "app/icons/maskable-512.png": "sha256-QBvzrTrX8314wFPeVEkDDzTr5oxVXbG/kXYACbs9OHg=",
   "app/ort-wasm-simd-threaded.mjs": "sha256-MN2FHZwAYilAUA9x3dL/iCDFy2UnCBYIAXW5WHBThag=",
   "app/ort.mjs": "sha256-5TOS6l8OZUrPGGbBZWSzQGYe1dI49pLDwr1AuUD5JKI=",
-  "app/platform.js": "sha256-3hSB9psljpSOtbas/i4BXwOfa2KmUxufAXzZII9X6f8=",
+  "app/platform.js": "sha256-zZUITr7kMS+VgziN0+i52GsAFBH5eewXvVidscMKclE=",
   "board.js": "sha256-HT82xCgIhJ7GB8GEQWO2NvQbUI/5v+GHCGFzkfYqpbs=",
   "cutout.onnx": "sha256-MJyEaSWN2nQnk9zg6+qObdOTF0+Jk0cz7MixTHb03dg=",
-  "days.js": "sha256-bFuLppRG2XZ+qmJycjcGMJdNTLuthQbPIiHGG7wnp+8=",
-  "index.html": "sha256-OeT6dqVvpyI81635nNoJTFErmCkHb61frU4SoEQC4i8=",
+  "days.js": "sha256-Sa0Qj9JxoH05gKHYmITn2CKfBTsdaBK6BDdc8LFgHSw=",
+  "index.html": "sha256-2pKmTnJQNbUj+tBWpmMzS/m9YP/pdwYWxVKkZTotTXg=",
   "link.js": "sha256-+YjVZJvS1GclhIPItPYErwIqCVgSuUKjc763HZnR0iw=",
   "manifest.webmanifest": "sha256-0MePCMAcBm/UP1N1eXluv3gxjEE58CXh8heZI+olbWs=",
   "ort.wasm": "sha256-ca7wSVnFwbbeRhtlOOIFjjBmEANKharSdC0Mf9RTP+Q=",
@@ -102,7 +102,7 @@ const FILES = {
   "vision.js": "sha256-9jimoOD1h/HXAPtib81d9ctsi5BbPbrnX8a8Hdt8Nak="
 };
 const PREFIX = 'my-closet-app-',
-  CACHE = PREFIX + '1.1.0-fc16808349',
+  CACHE = PREFIX + '1.2.0-e218679790',
   full = path => new URL(path, self.registration.scope).href,
   LIST = full('__files');
 
@@ -114,7 +114,7 @@ self.addEventListener('install', e => e.waitUntil((async () => {
   try {
     await Promise.all(Object.entries(FILES).map(async ([path, integrity]) => {
       for (const [c, list] of old) if (list[path] === integrity) { const r = await c.match(full(path)); if (r) return cache.put(full(path), r); }
-      const r = await fetch(full(path) + '?v=1.1.0-fc16808349', { cache: 'reload', integrity });
+      const r = await fetch(full(path) + '?v=1.2.0-e218679790', { cache: 'reload', integrity });
       if (!r.ok) throw new Error(path);
       await cache.put(full(path), r);
     }));

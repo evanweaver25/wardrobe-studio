@@ -140,17 +140,8 @@
   };
 
 
-  /* ---------- home screen ---------- */
-  const installed = navigator.standalone || matchMedia('(display-mode:standalone)').matches;
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform == 'MacIntel' && navigator.maxTouchPoints > 1;
-  if (!installed) {
-    if (ios) { $('instHow').textContent = 'Tap the Share button, then Add to Home Screen. The installed app keeps its own copy, so add it first and make your changes there.'; $('inst').hidden = false; }
-    addEventListener('beforeinstallprompt', e => {
-      e.preventDefault(); $('instHow').textContent = 'Open it from its own icon, full screen, even without a connection.'; $('inst').hidden = $('instGo').hidden = false;
-      $('instGo').onclick = async () => { e.prompt(); if ((await e.userChoice).outcome == 'accepted') $('inst').hidden = true; };
-    });
-    addEventListener('appinstalled', () => $('inst').hidden = true);
-  } else navigator.storage?.persist?.();
+  // On the Home Screen, ask the browser to keep the data for good
+  if (navigator.standalone || matchMedia('(display-mode:standalone)').matches) navigator.storage?.persist?.();
 
   /* ---------- offline and updates, the same way Pocket Bowl does it ----------
      A new version downloads whole in the background and waits. It takes over only when Update now is tapped,

@@ -24,7 +24,7 @@ header{border-bottom:1px solid var(--line)}header .wrap{display:flex;align-items
 .mark{font:400 17px/1 var(--serif);letter-spacing:.2em;text-transform:uppercase;white-space:nowrap}
 nav{display:flex;gap:4px;margin-left:auto}nav button{border:0;border-radius:0;padding:0 14px;color:var(--grey);font-weight:400}nav button[aria-current=page]{color:var(--navy);box-shadow:inset 0 -2px var(--navy)}nav svg{display:none}
 @media(max-width:700px){header .wrap{justify-content:center;min-height:54px}
-nav{position:fixed;inset:auto 0 0;z-index:5;background:#fff;border-top:1px solid var(--line);margin:0;padding:4px 4px max(6px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr)}
+nav{position:fixed;inset:auto 0 0;z-index:5;background:#fff;border-top:1px solid var(--line);margin:0;padding:4px 4px max(6px,env(safe-area-inset-bottom));display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 nav button{font-size:14px;padding:4px 0;display:grid;justify-items:center;gap:1px;min-height:54px}nav button[aria-current=page]{box-shadow:none;font-weight:500}nav svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}}
 </style>
 <header><div class="wrap"><div class="mark">The High Profile</div>

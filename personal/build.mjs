@@ -27,7 +27,8 @@ writeFileSync(join(OUT, 'app/platform.js'), swap(read('personal/platform.js'), '
 let page = read('personal/index.html');
 page = swap(page, '<meta name="viewport" content="width=device-width,initial-scale=1">\n', read('personal/head.html'));
 page = swap(page, '<main>', read('app/update.html') + '<main>');
-page = swap(page, '</main>', '</main>\n' + read('personal/foot.html'));
+page = swap(page, '</main>', read('personal/foot.html')); // the Settings page and the end of <main>
+page = swap(page, '</nav>', '\n' + read('app/tab.html').trim());
 page = swap(page, '<script type="module" src="app.js"></script>', '<script src="app/platform.js"></script>\n<script type="module" src="app.js"></script>');
 writeFileSync(join(OUT, 'index.html'), page);
 

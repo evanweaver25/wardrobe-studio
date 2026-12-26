@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line)}header .wrap{display:flex;align-items
 .mark{font:400 17px/1 var(--serif);letter-spacing:.2em;text-transform:uppercase;white-space:nowrap}
 nav{display:flex;gap:4px;margin-left:auto}nav button{border:0;border-radius:0;padding:0 14px;color:var(--grey);font-weight:400}nav button[aria-current=page]{color:var(--navy);box-shadow:inset 0 -2px var(--navy)}nav svg{display:none}
 @media(max-width:700px){header .wrap{justify-content:center;min-height:54px}
-nav{position:fixed;inset:auto 0 0;z-index:5;background:#fff;border-top:1px solid var(--line);margin:0;padding:4px 4px max(6px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr)}
+nav{position:fixed;inset:auto 0 0;z-index:5;background:#fff;border-top:1px solid var(--line);margin:0;padding:4px 4px max(6px,env(safe-area-inset-bottom));display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 nav button{font-size:14px;padding:4px 0;display:grid;justify-items:center;gap:1px;min-height:54px}nav button[aria-current=page]{box-shadow:none;font-weight:500}nav svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}}
 </style>
 <header><div class="wrap"><div class="mark">The High Profile</div>
@@ -37,7 +37,8 @@ nav button{font-size:14px;padding:4px 0;display:grid;justify-items:center;gap:1p
 <button data-tab="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg>Today</button>
 <button data-tab="closet"><svg viewBox="0 0 24 24"><path d="M12 9V7.5a2.2 2.2 0 1 0-2.2-2.2M12 9 3 16.2c-.9.8-.5 1.8.6 1.8h16.8c1.1 0 1.5-1 .6-1.8Z"/></svg>Closet</button>
 <button data-tab="outfits"><svg viewBox="0 0 24 24"><path d="M4 3h16v18H4zM8 7h4v5H8zM15 8v9M8 16h3"/></svg>Outfits</button>
-<button id="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</button></nav></div></header>
+<button id="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+<button data-tab="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</button></nav></div></header>
 <style>
 main{padding-top:clamp(22px,4vw,44px)}.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;margin-bottom:20px}.head p{color:var(--grey)}.head select{width:auto;border-radius:23px;padding:0 16px}.head>div{flex:1 1 150px}
 .bar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;margin-bottom:8px}.bar>*{flex:none}.bar select,.bar input{width:auto;border-radius:23px;padding:0 16px}.bar input{width:170px}
@@ -66,10 +67,12 @@ main{padding-top:clamp(22px,4vw,44px)}.head{display:flex;flex-wrap:wrap;gap:12px
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:18px 0 8px}.facts>div{background:#fff;padding:14px 16px}.facts strong{font:400 25px/1.2 var(--serif);display:block}
 .meter{height:5px;background:var(--stone);margin-top:9px}.meter i{display:block;height:100%;background:var(--navy)}.dots{display:flex;gap:6px;flex-wrap:wrap;padding-top:8px}.dots i{width:26px;height:26px;border-radius:50%;border:1px solid #0d1b3e2e}
 a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}a.btn.go{background:var(--navy);color:#fff}#cn{font-style:normal;font-weight:500;background:var(--navy);color:#fff;border-radius:10px;padding:0 6px;font-size:13px}
-/* pieces that are due a wash or not at home */
+/* pieces that are not at home or not ready */
 .flag{position:absolute;left:0;bottom:0;background:var(--navy);color:#fff;font-size:14px;line-height:1.3;padding:3px 9px;font-weight:400}.away .ph img{opacity:.45}
 .find{display:flex;gap:8px;margin-bottom:10px}.find input{border-radius:23px;padding:0 18px}.find .fb{flex:none;border-color:var(--line);background:#fff;padding:0 16px}.find .fb.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .place .ph{aspect-ratio:1}
+/* Stats */
+.most{margin-top:26px}.most ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.most li button{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;width:100%;border:0;border-radius:0;padding:0;text-align:left;white-space:normal;font-weight:400}.most .ph{aspect-ratio:1}.most .t{display:grid;gap:1px;line-height:1.3}.most .t b{font-weight:500}.most .meter{display:block;margin-top:5px}.most>.bare{margin-top:4px}
 /* Today */
 .ask{display:grid;gap:8px;margin-bottom:16px}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--stone)}.hero .mini{border:0;padding:18px}.hero .mini .board{border:1px solid var(--line)}.hero>.pad{align-content:center}.names{list-style:none;margin:0;padding:0}.names li{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}.names button{padding:0;min-height:36px;white-space:normal;text-align:left;font-weight:400;text-decoration-color:var(--line)}
@@ -86,13 +89,17 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 <main>
 <section class="wrap" id="p-load"><p class="q" role="status" id="load">Opening your closet…</p></section>
 <section id="p-today" class="wrap" hidden></section><section id="p-closet" hidden></section><section id="p-outfits" class="wrap" hidden></section>
-</main>
-<footer id="dev" class="wrap">
-<div id="inst" hidden><h2>Add it to your Home Screen</h2><p id="instHow"></p><div class="flex"><button type="button" class="go" id="instGo" hidden>Install</button></div></div>
+<section id="p-settings" class="wrap" hidden>
+<div class="head"><div><h1>Settings</h1></div></div>
+<div class="set"><h2>Backup</h2>
 <p id="devSay">Everything you add stays on this device. Nobody else can see it, so back it up now and then.</p>
-<div class="flex"><button type="button" id="bkSave">Back up</button><button type="button" id="bkLoad">Restore a backup</button><button type="button" id="moresample" hidden>Add the new sample pieces</button><button type="button" id="unsample" hidden>Remove the sample closet</button></div>
-<p id="appState" style="margin-top:14px"></p>
-<input id="bkFile" type="file" accept=".json,application/json" hidden></footer>
+<div class="flex"><button type="button" class="go" id="bkSave">Back up</button><button type="button" id="bkLoad">Import a backup</button></div>
+<input id="bkFile" type="file" accept=".json,application/json" hidden></div>
+<div class="set" id="sampleSet" hidden><h2>Sample closet</h2><p>Removing it takes out the sample pieces, outfits and wear history. Anything you added stays.</p>
+<div class="flex"><button type="button" id="moresample" hidden>Add the new sample pieces</button><button type="button" id="unsample">Remove the sample closet</button></div></div>
+<div class="set"><h2>Stats</h2><div id="stats"></div></div>
+<div class="set"><h2>About</h2><p id="appState"></p></div>
+</section></main>
 <dialog id="dFile" class="nar" aria-labelledby="dFileT"><div class="pad"><h2 id="dFileT">Your file is ready</h2><p class="q" id="dFileN"></p><div class="flex"><button type="button" class="go" id="dFileGo">Save or share</button><button type="button" id="dFileNo">Cancel</button></div></div></dialog>
 
 <div id="act" hidden></div><p id="msg" role="alert" hidden></p>
@@ -124,8 +131,7 @@ dialog{border:0;padding:0;background:var(--paper);color:var(--navy);width:min(94
 <label>Website link<input id="fLink" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="Optional. Fills in the name and brand"></label>
 <div class="flex"><a id="visit" class="sm" target="_blank" rel="noopener" hidden style="color:inherit">Open website</a><button type="button" id="pCheck" hidden>Get store price</button></div>
 <label>Brand<input id="fBrand" list="brands" autocomplete="off" placeholder="Optional"></label><datalist id="brands"></datalist>
-<div class="pair"><label>Price ($)<input id="fPrice" inputmode="decimal" autocomplete="off" placeholder="Optional"></label><label>Size<input id="fSize" autocomplete="off" placeholder="Optional"></label></div>
-<label>Wash after<select id="fWash"></select></label></div></details>
+<div class="pair"><label>Price ($)<input id="fPrice" inputmode="decimal" autocomplete="off" placeholder="Optional"></label><label>Size<input id="fSize" autocomplete="off" placeholder="Optional"></label></div></div></details>
 <p class="err" id="pErr" role="alert" hidden></p>
 <div class="foot"><button type="button" id="pCancel">Cancel</button><button class="go" id="pSave">Save piece</button></div>
 <button type="button" class="bare del" id="pDel" hidden>Delete from my closet</button></div></form></dialog>

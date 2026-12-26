@@ -8,5 +8,3 @@ export const nice=(k,o={weekday:'long',month:'long',day:'numeric'})=>dateOf(k).t
 export function ago(k,now=keyOf()){const n=between(k,now);if(n<=0)return'today';if(n==1)return'yesterday';if(n<14)return n+' days ago';if(n<60)return Math.round(n/7)+' weeks ago';if(n<730)return Math.round(n/30.4)+' months ago';return Math.round(n/365)+' years ago'}
 /* How often each piece was worn and when. Days still to come never count. */
 export function history(days,now=keyOf()){const m=new Map;for(const d of[...days].sort((a,b)=>a.id<b.id?-1:1))if(d.id<=now)for(const id of d.worn||[]){const h=m.get(id)||{n:0,last:'',on:[]};h.n++;h.last=d.id;h.on.push(d.id);m.set(id,h)}return m}
-/* Wears before a wash is due. 0 means it is not washed after wearing. */
-export const washEvery=(it,tags)=>it.wash??(/sock|underwear|boxer|brief\b/i.test(it.name)?1:/sweater|cardigan|rib crew/i.test(it.name)||tags.material.includes('Wool')&&it.type=='Tops'?4:{Tops:1,Dresses:1,Bottoms:5}[it.type]||0);

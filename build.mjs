@@ -24,13 +24,14 @@ cpSync('studio', OUT, { recursive: true });
 cpSync('app', join(OUT, 'app'), { recursive: true });
 cpSync('closet', join(OUT, 'closet'), { recursive: true });
 cpSync('app/manifest.webmanifest', join(OUT, 'manifest.webmanifest')); // beside the page: its addresses are read from where it is
-for (const f of ['sw.js', 'version.txt', 'manifest.webmanifest', 'head.html', 'foot.html', 'update.html']) rmSync(join(OUT, 'app', f));
+for (const f of ['sw.js', 'version.txt', 'manifest.webmanifest', 'head.html', 'foot.html', 'tab.html', 'update.html']) rmSync(join(OUT, 'app', f));
 
 /* The page: no outside fonts, no claude.ai tags, and the app's own head, footer and script. */
 let page = read('studio/index.html').split('\n').filter(l => !/fonts\.(googleapis|gstatic)\.com|name="claude:/.test(l)).join('\n');
 page = swap(page, '<meta name="viewport" content="width=device-width,initial-scale=1">\n', read('app/head.html'));
 page = swap(page, '<main>', read('app/update.html') + '<main>');
-page = swap(page, '</main>', '</main>\n' + read('app/foot.html'));
+page = swap(page, '</main>', read('app/foot.html')); // the Settings page, which only this version has, and the end of <main>
+page = swap(page, '</nav>', '\n' + read('app/tab.html').trim());
 page = swap(page, '<script type="module" src="app.js"></script>', '<script src="app/platform.js"></script>\n<script type="module" src="app.js"></script>');
 writeFileSync(join(OUT, 'index.html'), page);
 writeFileSync(join(OUT, 'app/platform.js'), swap(read('app/platform.js'), '__VERSION__', version));

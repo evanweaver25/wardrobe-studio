@@ -4,7 +4,7 @@ import{arrange,settle,pieceAt,place,W as BW,H as BH}from'./board.js';
 import{boardImage,money}from'./picture.js';
 import{canLook,lookup,changes}from'./price.js';
 import{GROUPS,guessTags,tagsOf}from'./tags.js';
-import{keyOf,shift,between,nice,ago,history,washEvery}from'./days.js';
+import{keyOf,shift,between,nice,ago,history}from'./days.js';
 
 const $=i=>document.getElementById(i);
 const NET=true,PLACES=[['closet','Closet'],['dresser','Dresser'],['wardrobe','Wardrobe']];
@@ -50,7 +50,6 @@ const ar=id=>{const i=pic(id);return i?i.naturalWidth/i.naturalHeight:1};
 const places=()=>byId('settings','places')?.list||PLACES,placeOf=i=>places().find(p=>p[0]==i.place)?.[0]||'',placeName=i=>places().find(p=>p[0]==i.place)?.[1]||'No place yet';
 let HIST=new Map,today=keyOf();
 const worn=id=>HIST.get(id)||{n:0,last:'',on:[]},dayOf=k=>byId('days',k)||{id:k,worn:[],looks:[],plan:''},isWorn=(id,k=today)=>(dayOf(k).worn||[]).includes(id);
-const every=i=>washEvery(i,tagsOf(i)),since=i=>Math.max(0,worn(i.id).n-(i.clean||0)),due=i=>!i.state&&every(i)>0&&since(i)-isWorn(i.id)>=every(i);   // not while you still have it on
 
 const times=n=>n==1?'once':n==2?'twice':n+' times';
 const wearLine=i=>{const h=worn(i.id);return h.n?`Worn ${times(h.n)}, ${h.n>1?'last ':''}${ago(h.last,today)}`:'Not worn yet'};
@@ -59,15 +58,15 @@ async function wear(ids,k=today,look=''){const d=dayOf(k);ids=ids.filter(item);
   await setDay(k,{worn:[...new Set([...(d.worn||[]),...ids])],looks:look?[...new Set([...(d.looks||[]),look])]:d.looks||[]});
   if(k==today)for(const id of ids)if(item(id).state)await patch('items',id,{state:''})}   // it is on you, so it is not in the laundry
 const unwear=(ids,k=today)=>{const d=dayOf(k),w=(d.worn||[]).filter(i=>!ids.includes(i));return setDay(k,{worn:w,looks:(d.looks||[]).filter(l=>byId('looks',l)?.pieces.every(p=>w.includes(p.id)))})};
-const wash=async ids=>{for(const id of ids)await patch('items',id,{state:'laundry'})},cleaned=async ids=>{for(const id of ids)await patch('items',id,{state:'',clean:worn(id).n})};
+const cleaned=async ids=>{for(const id of ids)await patch('items',id,{state:''})};
 const run=async(p,ok)=>{try{await p;if(ok)say(ok)}catch(e){console.error(e);say(saveFail(e))}};
 
 /* ---------- shared pieces of the page ---------- */
 const uses=id=>S.looks.filter(l=>l.pieces.some(p=>p.id==id));
 function tile(it){
-  const on=sel?.has(it.id),late=due(it);
+  const on=sel?.has(it.id);
   return el('div',{class:'tile'+(on?' on':'')+(it.state?' away':'')},
-    el('button',{'aria-label':(sel?'Select ':'Open ')+it.name,'aria-pressed':sel?String(!!on):null,onclick:()=>{if(sel){sel.has(it.id)?sel.delete(it.id):sel.add(it.id);draw()}else piece(it)}},el('span',{class:'ph'},el('img',{src:src(it),alt:'',loading:'lazy'}),it.state||late?el('span',{class:'flag',text:it.state?stateName(it):'Ready to wash'}):null)),
+    el('button',{'aria-label':(sel?'Select ':'Open ')+it.name,'aria-pressed':sel?String(!!on):null,onclick:()=>{if(sel){sel.has(it.id)?sel.delete(it.id):sel.add(it.id);draw()}else piece(it)}},el('span',{class:'ph'},el('img',{src:src(it),alt:'',loading:'lazy'}),it.state?el('span',{class:'flag',text:stateName(it)}):null)),
     sel&&el('span',{class:'tick'}),
     el('div',{class:'cap'},el('b',{text:it.name}),el('span',{class:'sm',text:wearLine(it)})))}
 /* ---------- the two groupings, each as a grid or as swipeable rows ---------- */
@@ -81,7 +80,7 @@ const sections=l=>el('div',{class:'wrap'+(view=='grid'&&by=='type'?' flow':'')},
 /* ---------- tags ---------- */
 const words=i=>{const t=tagsOf(i);return[i.name,i.brand,i.type,color(i),placeName(i),stateName(i),i.notes,...t.dress,...t.weather,...t.material].join(' ').toLowerCase()};
 const picked=()=>Object.values(F.tags).flat(),clearTags=()=>{for(const g in F.tags)F.tags[g]=[]};
-const more=i=>({...tagsOf(i),place:[placeName(i)],state:[due(i)?'Ready to wash':stateName(i)]}),ALL=()=>({place:['Place',[...places().map(p=>p[1]),'No place yet']],state:['Status',['Ready to wear','Ready to wash',...STATES.slice(1).map(s=>s[1])]],...GROUPS});
+const more=i=>({...tagsOf(i),place:[placeName(i)],state:[stateName(i)]}),ALL=()=>({place:['Place',[...places().map(p=>p[1]),'No place yet']],state:['Status',STATES.map(s=>s[1])],...GROUPS});
 const tagged=i=>{const t=more(i);return Object.entries(F.tags).every(([g,w])=>!w.length||w.some(x=>t[g].includes(x)))};   // any of the choices in a group, but every group
 // One group of chips for each kind of tag. state(g,v) is true, false or 'mixed'; tap(g,v) changes it
 const tagChips=(box,state,tap,label=(g,v)=>v,from=GROUPS)=>{const paint=()=>box.replaceChildren(...Object.entries(from).map(([g,[name,vals]])=>{const l=vals.filter(v=>label(g,v));return l.length?el('div',{role:'group','aria-label':name},el('p',{class:'q sm',style:'margin-bottom:6px',text:name}),el('div',{class:'chips'},l.map(v=>el('button',{type:'button','aria-pressed':String(state(g,v)),onclick:e=>{tap(g,v);const at=[...box.querySelectorAll('button')].indexOf(e.currentTarget);paint();box.querySelectorAll('button')[at]?.focus()}},label(g,v))))):null}).filter(Boolean));paint()};
@@ -110,7 +109,7 @@ const subBar=()=>{const chip=(id,t,n)=>el('button',{'aria-pressed':String(F.sub=
   return el('div',{class:'bar subs',role:'group','aria-label':'Collections'},chip('','All',S.items.length),subs().map(s=>chip(s.id,s.name,inSub(s).length)),el('button',{'aria-label':'New collection',text:'+ New',onclick:()=>editSub(null)}))};
 
 /* ---------- nothing here yet ---------- */
-const welcome=()=>el('div',{class:'empty'},el('h1',{text:'Start with one piece'}),el('p',{text:'Lay something flat or hang it up and take a photo. The background comes off on your phone, and nothing is uploaded.'}),el('button',{class:'go',text:'Add my first piece',onclick:pickFile}),el('p',{class:'sm',text:'Want to look around first? The sample closet has 70 pieces and some made-up wear history. You can remove it in one tap.'}),el('button',{text:'Try the sample closet',onclick:e=>{e.target.disabled=true;e.target.textContent='Filling the closet…';run(sample(),'Sample closet added. Remove it at the bottom of the page.')}}));
+const welcome=()=>el('div',{class:'empty'},el('h1',{text:'Start with one piece'}),el('p',{text:'Lay something flat or hang it up and take a photo. The background comes off on your phone, and nothing is uploaded.'}),el('button',{class:'go',text:'Add my first piece',onclick:pickFile}),el('p',{class:'sm',text:'Want to look around first? The sample closet has 70 pieces and some made-up wear history. You can remove it in one tap.'}),el('button',{text:'Try the sample closet',onclick:e=>{e.target.disabled=true;e.target.textContent='Filling the closet…';run(sample(),'Sample closet added. Remove it any time in Settings.')}}));
 let filling=false;
 async function sample(){filling=true;try{await fillSample()}finally{filling=false;draw()}}
 // Someone who took the sample earlier can add the pieces that came later, in one tap. The newest batch already here is written on its pieces
@@ -134,12 +133,18 @@ const flat=ids=>arrange(ids.map(item).filter(Boolean).map(i=>({id:i.id,type:i.ty
 const boardOf=d=>{const l=byId('looks',(d.looks||[]).at(-1)),w=(d.worn||[]).filter(item);return l&&l.pieces.length==w.length&&l.pieces.every(p=>w.includes(p.id))?l:{pieces:flat(w)}};
 // Everyday bottoms and shoes still work on a cold or wet day. Suede stays home in the rain
 const suits=(i,w)=>{const t=tagsOf(i);if(!w||!t.weather.length)return true;if(w=='Rain'&&t.material.includes('Suede'))return false;return t.weather.includes(w)||t.weather.includes('Mild')&&(w=='Rain'||w=='Cold'&&(i.type=='Bottoms'||i.type=='Shoes'))};
-async function propose(){const from=S.items.filter(i=>!i.state&&suits(i,T.weather)),was=[...T.ids].sort().join();let l=null;for(let n=0;n<8;n++){l=compose(from,[],T.dress);if(!l||l.map(i=>i.id).sort().join()!=was)break}
-  if(!l||l.length<2){T.pieces=null;T.ids=[];T.none=true;return draw()}await Promise.all(l.map(load));T.none=false;T.ids=l.map(i=>i.id);T.pieces=flat(T.ids);draw()}
+// A day's outfit is never short of a top, bottoms and shoes. A dress stands in for the first two
+const CORE=['Tops','Bottoms','Shoes'],whole=l=>{const t=new Set(l.map(i=>i.type));return t.has('Shoes')&&(t.has('Dresses')||t.has('Tops')&&t.has('Bottoms'))};
+const missing=l=>{const t=new Set(l.map(i=>i.type));return CORE.filter(c=>!t.has(c)&&!(c!='Shoes'&&t.has('Dresses')))};
+async function propose(){const ready=S.items.filter(i=>!i.state),fit=ready.filter(i=>suits(i,T.weather));
+  // when nothing of a kind suits the weather, the rest of that kind steps in, so the outfit stays complete
+  const from=[...fit,...CORE.filter(t=>missing(fit).includes(t)).flatMap(t=>ready.filter(i=>i.type==t))],was=[...T.ids].sort().join();let l=null;
+  for(let n=0;n<8;n++){const c=compose(from,[],T.dress);if(c&&whole(c)){l=c;if(c.map(i=>i.id).sort().join()!=was)break}}
+  if(!l){T.pieces=null;T.ids=[];T.none=true;T.lack=missing(ready);return draw()}await Promise.all(l.map(load));T.none=false;T.ids=l.map(i=>i.id);T.pieces=flat(T.ids);draw()}
 const daySay=(k,t)=>k==today?t+' today.':`${t} on ${nice(k,{month:'long',day:'numeric'})}.`;
 function drawToday(){
   const p=$('p-today');if(!S.items.length)return p.replaceChildren(welcome());
-  const d=dayOf(today),on=(d.worn||[]).filter(item),plan=byId('looks',d.plan),late=S.items.filter(due),tub=S.items.filter(i=>i.state=='laundry'),X=p.querySelector('.week')?.scrollLeft,sx=[...p.querySelectorAll('.side')].map(e=>e.scrollLeft);
+  const d=dayOf(today),on=(d.worn||[]).filter(item),plan=byId('looks',d.plan),tub=S.items.filter(i=>i.state=='laundry'),X=p.querySelector('.week')?.scrollLeft,sx=[...p.querySelectorAll('.side')].map(e=>e.scrollLeft);
   if(T.ids.some(i=>!item(i)||item(i).state)){T.pieces=null;T.ids=[]}
   if(!on.length&&!plan&&!T.pieces&&!T.none&&S.items.length>1)queueMicrotask(propose);
   const pickOne=(name,key,vals)=>el('div',{class:'chips',role:'group','aria-label':name},vals.map(v=>el('button',{'aria-pressed':String(T[key]==v),text:v,onclick:()=>{T[key]=T[key]==v?'':v;keep(key,T[key]);T.pieces=null;T.ids=[];propose()}})));
@@ -154,11 +159,10 @@ function drawToday(){
     :plan?hero(board(plan),plan.name,el('div',{},el('p',{class:'q',text:'Planned for today'}),names(lookIds),stuck.length?el('p',{class:'err',text:`${stuck.map(i=>i.name).join(' and ')}: ${stateName(stuck[0]).toLowerCase()}.`}):null),el('button',{class:'go',text:'Wear this',onclick:()=>run(wear(lookIds,today,plan.id),'Marked as worn today.')}),el('button',{text:'Something else',onclick:()=>run(setDay(today,{plan:''}))}))
     :el('div',{},el('div',{class:'ask'},pickOne('Weather','weather',GROUPS.weather[1]),pickOne('Dressiness','dress',GROUPS.dress[1].slice(0,3))),
       T.pieces?hero(board({pieces:T.pieces}),'How about this?',names(T.ids),el('button',{class:'go',text:'Wear this',onclick:()=>run(wear(T.ids),'Marked as worn today.')}),el('button',{text:'Another',onclick:propose}),el('button',{text:'Pick my own',onclick:()=>pickFor(today)}),el('button',{class:'bare',text:'Save for later',onclick:()=>editLook(null,{ids:T.ids})}))
-      :el('div',{class:'empty'},el('p',{text:T.none?'There is not enough here for a full outfit yet. Add a top, bottoms and shoes, or change the choices above.':'Finding an outfit…'}),el('button',{text:'Pick my own',onclick:()=>pickFor(today)}))),
+      :el('div',{class:'empty'},el('p',{text:T.none?`An outfit needs a top, bottoms and shoes. Ready to wear right now, you have no ${(T.lack||[]).map(t=>({Tops:'tops',Bottoms:'bottoms',Shoes:'shoes'})[t]).join(' or ')||'match'}.`:'Finding an outfit…'}),el('button',{text:'Pick my own',onclick:()=>pickFor(today)}))),
     el('div',{class:'sec'},el('h2',{text:'Your days'}),el('div',{class:'week'},Array.from({length:22},(_,i)=>cell(shift(today,i-14))))),
-    late.length||tub.length?el('div',{class:'sec'},el('h2',{text:'Laundry'}),
-      late.length?el('div',{class:'note'},el('span',{text:`${n1(late.length,'piece')} ready to wash`}),el('span',{class:'flex push'},el('button',{class:'bare',text:'See them',onclick:()=>showState('Ready to wash')}),el('button',{class:'go',text:'Put in the laundry',onclick:()=>run(wash(late.map(i=>i.id)),`${n1(late.length,'piece')} in the laundry. Suggestions skip them until they are clean.`)}))):null,
-      tub.length?el('div',{class:'note'},el('span',{text:`${n1(tub.length,'piece')} in the laundry`}),el('span',{class:'flex push'},el('button',{class:'bare',text:'See them',onclick:()=>showState('In the laundry')}),el('button',{class:'go',text:'All clean',onclick:()=>run(cleaned(tub.map(i=>i.id)),`${n1(tub.length,'piece')} clean and ready to wear.`)}))):null):null,
+    tub.length?el('div',{class:'sec'},el('h2',{text:'Laundry'}),
+      el('div',{class:'note'},el('span',{text:`${n1(tub.length,'piece')} in the laundry`}),el('span',{class:'flex push'},el('button',{class:'bare',text:'See them',onclick:()=>showState('In the laundry')}),el('button',{class:'go',text:'All clean',onclick:()=>run(cleaned(tub.map(i=>i.id)),`${n1(tub.length,'piece')} clean and ready to wear.`)})))):null,
     old.length?el('div',{class:'sec'},el('h2',{},'Not worn in a while',el('span',{text:old.length})),el('p',{class:'q',style:'margin:-6px 0 14px',text:'Three months or more. Wear it, or open it and mark it as giving away.'}),lane(old.slice(0,12))):null,
     past.length>2?el('div',{class:'sec'},el('h2',{text:'How you use it'}),el('div',{class:'facts'},el('div',{},el('strong',{text:`${recent.size} of ${S.items.length}`}),el('span',{class:'sm q',text:'pieces worn in the last 30 days'})),top&&worn(top.id).n>1?el('div',{},el('strong',{text:times(worn(top.id).n)}),el('span',{class:'sm q',text:'Most worn: '+top.name})):null,val?el('div',{},el('strong',{text:usd(val.price/worn(val.id).n)}),el('span',{class:'sm q',text:'Lowest cost per wear: '+val.name})):null)):null].filter(Boolean));
   const w=p.querySelector('.week');if(X!=null&&strip0)w.scrollLeft=X;else{const n=w.querySelector('.now');w.scrollLeft=n.offsetLeft-w.offsetLeft-(w.clientWidth-n.offsetWidth)/2;strip0=w.clientWidth>0}p.querySelectorAll('.side').forEach((e,i)=>e.scrollLeft=sx[i]||0)}
@@ -214,11 +218,23 @@ function drawLooks(){
       el('span',{class:'flex push'},occ.length?pickSel('Occasion',[['','Every occasion'],...occ],F.occ,v=>{F.occ=v;draw()}):null,el('button',{class:'go',text:'New outfit',disabled:!S.items.length,onclick:()=>editLook(null)}))),
     l.length?el('div',{class:'looks'},l.map(lookCard)):el('div',{class:'empty'},el('h2',{text:'No outfits here yet'}),el('p',{text:'Pick a top, bottoms and shoes, or let the app suggest a combination. Then plan it for a day or mark it as worn.'}),S.items.length?el('button',{class:'go',text:'Suggest an outfit',onclick:()=>{editLook(null);suggest()}}):null))}
 
+/* ---------- stats, in Settings: what gets worn most, type by type ---------- */
+const KIND={Outerwear:'Jackets and coats',Tops:'Shirts and tops',Dresses:'Dresses',Bottoms:'Pants and shorts',Shoes:'Shoes',Bags:'Bags',Hats:'Hats',Accessories:'Accessories'},SPAN=[['all','All time'],['year','This year'],['month','Last 30 days']];let span='all',wide=new Set;
+function drawStats(){const h=history(S.days.filter(d=>span=='all'||(span=='year'?d.id.slice(0,4)==today.slice(0,4):between(d.id,today)<30)),today),n=i=>h.get(i.id)?.n||0,box=$('stats');
+  if(!S.days.some(d=>d.id<=today&&d.worn?.some(item)))return box.replaceChildren(el('p',{class:'q',text:'Nothing logged yet. Mark what you wear on Today, and your most worn pieces show up here.'}));
+  const at=document.activeElement?.dataset?.st,rows=TYPES.map(t=>[t,S.items.filter(i=>i.type==t)]).filter(x=>x[1].length).map(([t,all])=>{
+    const l=all.filter(n).sort((a,b)=>n(b)-n(a)||(h.get(a.id).last<h.get(b.id).last?1:-1)),top=l[0]?n(l[0]):1,open=wide.has(t);
+    return el('div',{class:'most'},el('h3',{text:KIND[t]||t}),el('p',{class:'q sm',text:l.length?`${l.length} of ${all.length} worn`:`None of ${all.length} worn`}),
+      l.length?el('ol',{},l.slice(0,open?99:3).map(i=>el('li',{},el('button',{type:'button','aria-label':`${i.name}, worn ${times(n(i))}`,onclick:()=>piece(i)},el('span',{class:'ph'},el('img',{src:src(i),alt:'',loading:'lazy'})),el('span',{class:'t'},el('b',{text:i.name}),el('span',{class:'sm q',text:`Worn ${times(n(i))}, ${n(i)>1?'last ':''}${ago(h.get(i.id).last,today)}`}),el('span',{class:'meter'},el('i',{style:`width:${n(i)/top*100}%`}))))))):null,
+      l.length>3?el('button',{type:'button',class:'bare','data-st':t,text:open?'Show top 3':'Show all '+l.length,onclick:()=>{open?wide.delete(t):wide.add(t);drawStats()}}):null)});
+  box.replaceChildren(el('div',{class:'chips',role:'group','aria-label':'Period'},SPAN.map(([k,t])=>el('button',{type:'button','data-st':k,'aria-pressed':String(span==k),text:t,onclick:()=>{span=k;drawStats()}}))),...rows);
+  if(at)box.querySelector(`[data-st=${at}]`)?.focus()}
+
 /* ---------- drawing the current tab ---------- */
-const TABS=['today','closet','outfits'];
+const TABS=['today','closet','outfits','settings'];
 function draw(){
   if(!ready||filling)return;today=keyOf();HIST=history(S.days,today);$('p-load').hidden=true;for(const t of TABS){$('p-'+t).hidden=t!=tab;const b=document.querySelector(`[data-tab=${t}]`);t==tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}
-  ({today:drawToday,closet:drawCloset,outfits:drawLooks})[tab]();if($('dDay').open)drawDay();$('unsample').hidden=!S.items.some(i=>i.sample);$('moresample').hidden=!batch()||batch()>=SAMPLE;
+  ({today:drawToday,closet:drawCloset,outfits:drawLooks,settings:drawStats})[tab]();if($('dDay').open)drawDay();$('sampleSet').hidden=!S.items.some(i=>i.sample);$('moresample').hidden=!batch()||batch()>=SAMPLE;
   const a=$('act');a.hidden=!(sel&&sel.size&&tab=='closet');if(a.hidden)return;
   const ids=[...sel],end=(p,t)=>{sel=null;run(p,t).then(draw)},from=byId('subs',F.sub),each=async d=>{for(const i of ids)await patch('items',i,d)};
   const s=el('select',{'aria-label':'Move or add',style:'width:auto;max-width:170px;color:var(--navy);border-radius:23px',onchange:e=>{const v=e.target.value;if(v=='+s'){e.target.value='';return editSub(null,ids)}
@@ -275,7 +291,7 @@ function piece(it){
   $('cv').hidden=$('pTools').hidden=old;$('shot').hidden=!old;$('pDel').hidden=!old;if(old)$('shot').src=src(it);
   $('brands').replaceChildren(...[...new Set(S.items.map(i=>i.brand).filter(Boolean))].sort().map(b=>new Option(b)));
   $('fName').value=it?.name||'';$('fType').value=it?.type||'';$('fColor').value=it?color(it):'';$('fBrand').value=it?.brand||'';$('fPrice').value=it?.price??'';$('fSize').value=it?.size||'';$('fLink').value=it?.link||'';visit();
-  opts($('fPlace'),[...places(),['','No place yet']],old?placeOf(it):keep('place')&&places().some(p=>p[0]==keep('place'))?keep('place'):places()[0]?.[0]||'');opts($('fState'),STATES,it?.state||'');$('fNotes').value=it?.notes||'';opts($('fWash'),[['','Suggested for this type'],['1','Every wear'],...[2,3,5,10].map(n=>[String(n),n+' wears']),['0','Never']],it?.wash!=null?String(it.wash):'');$('pMore').open=false;$('pMoreS').textContent=old?[it.brand,it.price!=null?money(it.price):'',it.size].filter(Boolean).join(', ')||'Brand, price, size, link':'Brand, price, size, link';showWear();
+  opts($('fPlace'),[...places(),['','No place yet']],old?placeOf(it):keep('place')&&places().some(p=>p[0]==keep('place'))?keep('place'):places()[0]?.[0]||'');opts($('fState'),STATES,it?.state||'');$('fNotes').value=it?.notes||'';$('pMore').open=false;$('pMoreS').textContent=old?[it.brand,it.price!=null?money(it.price):'',it.size].filter(Boolean).join(', ')||'Brand, price, size, link':'Brand, price, size, link';showWear();
   pTags=Object.fromEntries(Object.keys(GROUPS).filter(g=>it?.[g]).map(g=>[g,it[g]]));$('pTagD').open=false;showTags();
   pSubs=new Set(old?S.subs.filter(s=>s.pieces.includes(it.id)).map(s=>s.id):tab=='closet'&&F.sub?[F.sub]:[]);$('pSubL').hidden=!S.subs.length;$('pSub').replaceChildren(...subs().map(s=>el('button',{type:'button','aria-pressed':String(pSubs.has(s.id)),text:s.name,onclick:e=>{pSubs.has(s.id)?pSubs.delete(s.id):pSubs.add(s.id);e.currentTarget.ariaPressed=pSubs.has(s.id)}})));
   
@@ -303,8 +319,8 @@ $('add').onclick=pickFile;$('file').onchange=()=>files($('file').files);
 addEventListener('paste',e=>{if(e.clipboardData?.files.length&&!document.querySelector('dialog[open]')){e.preventDefault();files(e.clipboardData.files)}});
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(!document.querySelector('dialog[open]'))files(e.dataTransfer.files)});
 /* the wear part of an existing piece: it saves straight away, without Save */
-function showWear(){const it=cur;$('pWear').hidden=!it;if(!it)return;const h=worn(it.id),now=isWorn(it.id),n=uses(it.id).length,e=every(it);
-  $('wLine').textContent=wearLine(it)+(h.n&&it.price?`. ${usd(it.price/h.n)} a wear`:'')+'.';$('wMore').textContent=[n?`In ${n1(n,'outfit')}.`:'',e&&since(it)?`${n1(since(it),'wear')} since the last wash.`:'',h.n>1?'Worn on '+h.on.slice(-5).reverse().map(k=>nice(k,{month:'short',day:'numeric'})).join(', ')+'.':''].filter(Boolean).join(' ');
+function showWear(){const it=cur;$('pWear').hidden=!it;if(!it)return;const h=worn(it.id),now=isWorn(it.id),n=uses(it.id).length;
+  $('wLine').textContent=wearLine(it)+(h.n&&it.price?`. ${usd(it.price/h.n)} a wear`:'')+'.';$('wMore').textContent=[n?`In ${n1(n,'outfit')}.`:'',h.n>1?'Worn on '+h.on.slice(-5).reverse().map(k=>nice(k,{month:'short',day:'numeric'})).join(', ')+'.':''].filter(Boolean).join(' ');
   $('wToday').textContent=now?'Worn today. Undo':'Wore it today';$('wToday').className=now?'':'go';$('wDay').max=today;$('wDay').value=''}
 const fresh=()=>{cur=item(cur.id);showWear();$('fState').value=cur.state||''};
 $('wToday').onclick=()=>run(isWorn(cur.id)?unwear([cur.id]):wear([cur.id])).then(fresh);
@@ -313,7 +329,7 @@ $('pCancel').onclick=()=>cur?$('dPiece').close():next();$('dPiece').onclose=()=>
 $('pForm').onsubmit=async e=>{
   e.preventDefault();err('pErr');const pr=price($('fPrice').value),lk=web($('fLink').value),bad=(t,i)=>{err('pErr',t);if($('pMore').contains($(i)))$('pMore').open=true;$(i).focus()};
   if(!$('fType').value)return bad('Choose a type so the piece lands in the right section.','fType');if(Number.isNaN(pr))return bad('Enter the price as a number, such as 49.99.','fPrice');if($('fLink').value.trim()&&!lk)return bad('That link does not look like a website. Paste the full address from your browser.','fLink');
-  const f={link:lk,name:$('fName').value.trim()||$('fType').value,type:$('fType').value,color:$('fColor').value,brand:$('fBrand').value.trim(),price:pr,size:$('fSize').value.trim(),place:$('fPlace').value,state:$('fState').value,notes:$('fNotes').value.trim(),wash:$('fWash').value===''?null:+$('fWash').value,...pTags,...(cur?.state=='laundry'&&!$('fState').value&&{clean:worn(cur.id).n})},it=cur,my=job,want=new Set(pSubs),file=async id=>{for(const s of S.subs)if(want.has(s.id)!=s.pieces.includes(id))await patch('subs',s.id,{pieces:want.has(s.id)?[...s.pieces,id]:s.pieces.filter(p=>p!=id)})};
+  const f={link:lk,name:$('fName').value.trim()||$('fType').value,type:$('fType').value,color:$('fColor').value,brand:$('fBrand').value.trim(),price:pr,size:$('fSize').value.trim(),place:$('fPlace').value,state:$('fState').value,notes:$('fNotes').value.trim(),...pTags},it=cur,my=job,want=new Set(pSubs),file=async id=>{for(const s of S.subs)if(want.has(s.id)!=s.pieces.includes(id))await patch('subs',s.id,{pieces:want.has(s.id)?[...s.pieces,id]:s.pieces.filter(p=>p!=id)})};
   if(found?.link==lk&&found.cur=='USD')Object.assign(f,{...changes(it?.link==lk?it:{},found),price:pr});else if(it&&it.link!=lk)f.variants=[];$('pSave').disabled=true;if(!it)keep('place',f.place);
   try{
     if(it){await patch('items',it.id,{...f,typeOk:it.typeOk||f.type==it.type&&!!typeOf(f.name)&&typeOf(f.name)!=f.type});await file(it.id)}
@@ -373,7 +389,7 @@ function toggle(id){snap();const x=$('bStrip').scrollLeft;const had=L.pieces.som
 // Colors that sit well together: neutrals go with everything, at most one strong color, some contrast
 function harmony(l){let s=0;const c=l.map(color),bold=new Set(c.filter(x=>x&&!NEUTRAL.has(x)));s-=Math.max(0,bold.size-1)*3;
   const t=l.find(i=>i.type=='Tops'),b=l.find(i=>i.type=='Bottoms'),o=l.find(i=>i.type=='Outerwear');if(t&&b)s+=color(t)==color(b)?-1.5:1;if(o&&t)s+=color(o)==color(t)?-1.5:.8;if(o&&b&&color(o)==color(b)&&color(o)!='Navy')s-=.6;
-  const dark=x=>['Black','Charcoal','Navy','Brown','Burgundy'].includes(x);if(t&&b&&dark(color(t))!=dark(color(b)))s+=.8;if(c.includes('Brown')&&c.includes('Black'))s-=.8;for(const i of l){const h=worn(i.id),n=h.last?between(h.last,today):60;s-=n<3?4:n<8?1.5:n<15?.4:0;if(due(i))s-=1.5;s-=h.n*.02}   // rest what was just worn
+  const dark=x=>['Black','Charcoal','Navy','Brown','Burgundy'].includes(x);if(t&&b&&dark(color(t))!=dark(color(b)))s+=.8;if(c.includes('Brown')&&c.includes('Black'))s-=.8;for(const i of l){const h=worn(i.id),n=h.last?between(h.last,today):60;s-=n<3?4:n<8?1.5:n<15?.4:0;s-=h.n*.02}   // rest what was just worn
   const g=l.map(tagsOf),lv=g.flatMap(x=>x.dress.map(d=>GROUPS.dress[1].indexOf(d))),wx=g.map(x=>x.weather).filter(x=>x.length);   // keep to one level of dress, and pieces that suit the same day
   if(lv.length)s-=Math.max(0,Math.max(...lv)-Math.min(...lv)-1)*3;if(wx.length>1&&!GROUPS.weather[1].some(w=>wx.every(x=>x.includes(w))))s-=2;return s}
 function compose(p,start,want=''){

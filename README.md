@@ -34,7 +34,7 @@ Then open http://localhost:8000. Installing and offline use need `https` or `loc
 
 ## The shared closet
 
-`closet/` holds the pieces, photos, sub wardrobes and looks that everyone with the link sees. To change it, tap **Back up** in the app, then:
+`closet/` holds the pieces, photos, sub wardrobes and looks that everyone with the link sees. To change it, open **Settings** in the app and tap **Back up**, then:
 
 ```sh
 node share.mjs "Wardrobe backup.json" && node build.mjs 1.2.1   # then commit and push
@@ -61,6 +61,6 @@ Changes made in the app stay on that device. When a new version brings a new sha
 
 ## My closet, the personal version
 
-`personal/` is a second app for one person managing their own clothes, served at `/my-closet/`. It has no clients, cart or invoices. It adds a Today screen, places, a wear history, laundry and planned days. It borrows the photo tools, tags and outfit board from `studio/`, and has its own storage, offline copy and version number, so the two never affect each other.
+`personal/` is a second app for one person managing their own clothes, served at `/my-closet/`. It has no clients, cart or invoices. It adds a Today screen, places, a wear history, planned days and most-worn stats. It borrows the photo tools, tags and outfit board from `studio/`, and has its own storage, offline copy and version number, so the two never affect each other.
 
 Run `node personal/build.mjs 1.1.1` to release a new version. After changing a shared file in `studio/`, build both. It starts empty; the sample closet is made from `closet/`, without clients.

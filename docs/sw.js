@@ -2,8 +2,8 @@
    fingerprint, so a copy is only ever complete and from one version: a file that does not match fails the download, and the
    old copy carries on. Files that did not change are taken from the old copy, so most updates are small. */
 const FILES = {
-  "app.js": "sha256-qX+zkP1I4Rcn9+sgfBpL1KuhEZphBfb/XvqEfBUTGEE=",
-  "app/app.css": "sha256-HS/kQHosW9Tv5Jva5Prr6LK2urr2fhHvEt45tB9HD+o=",
+  "app.js": "sha256-w+JOhqAeKPfQB1LrtwccJ7Ravk9SUbLgtqpXmnEMOHU=",
+  "app/app.css": "sha256-FN9XrFD07Zavfs7Ad16puk1d0y0laMGqpm8n0UkkjAA=",
   "app/fonts/OFL-Jost.txt": "sha256-GvNDik1fDtK9vFdRpaZ+v21TczQWEYS3+7aFA+8OoMU=",
   "app/fonts/OFL-Playfair-Display.txt": "sha256-VmvoFPjpbpPfoWEBMxVX62tUZ+ngP2J8CRD+k8oSMA4=",
   "app/fonts/jost-latin-400-normal.woff2": "sha256-ng+43OEIyyWxtMZQ8wvVDZyt6YPf+4RecDUh1Z1q24E=",
@@ -16,7 +16,7 @@ const FILES = {
   "app/icons/maskable-512.png": "sha256-XLXhF2e5fTN8dnZCe1zXpsk1qwkjiYUZIIjWpAjkUHk=",
   "app/ort-wasm-simd-threaded.mjs": "sha256-MN2FHZwAYilAUA9x3dL/iCDFy2UnCBYIAXW5WHBThag=",
   "app/ort.mjs": "sha256-5TOS6l8OZUrPGGbBZWSzQGYe1dI49pLDwr1AuUD5JKI=",
-  "app/platform.js": "sha256-kl1lyZxKgUBGfnwh5up4wFqdT7Xij9MSeE3gIXGQFVk=",
+  "app/platform.js": "sha256-gFyuEHhxVhU5/5fmsqcUAHhXr35T7T1nEKnTlP1iatE=",
   "board.js": "sha256-HT82xCgIhJ7GB8GEQWO2NvQbUI/5v+GHCGFzkfYqpbs=",
   "cart.js": "sha256-e/OubRj0EeYU9BRrPTQlD8dvLF+I0SxknnzPgjjuHRU=",
   "closet/closet.json": "sha256-+lgh5KbNVlI6YcwQ2fwzGWva1vvOOHTq3jglgvt/0sI=",
@@ -91,7 +91,7 @@ const FILES = {
   "closet/photos/f6ee42cb5d4730d64bc395f8078fdae0.webp": "sha256-rLR3aJtrwkMqFS2gQ2UKhi2csIaOK9qTQdJfKOIytKU=",
   "closet/photos/f9de1a477b86c5c051924ec87510d4df.webp": "sha256-MG48bl3z1VhRS1djrM88hlJH6T+4ub2/FwpfnP1S5mo=",
   "cutout.onnx": "sha256-MJyEaSWN2nQnk9zg6+qObdOTF0+Jk0cz7MixTHb03dg=",
-  "index.html": "sha256-HLsw3XLzTneyfi8voVbzKCoL34yUSo8uGlCU3ECqgdU=",
+  "index.html": "sha256-J8Grv0DIcZFWeG7Ik2h3N/YRFzf9S2/W4HLBUqha9zQ=",
   "invoice.js": "sha256-Bw/wJ3MBIVxiwj0OldK5MLWpSySB/5SCMPZLx9ysH+E=",
   "link.js": "sha256-+YjVZJvS1GclhIPItPYErwIqCVgSuUKjc763HZnR0iw=",
   "lookbook.js": "sha256-EbP5PcuJHlkXjApUrdtHFxwoFp3U6NQ9YztNKsRYTaU=",
@@ -103,7 +103,7 @@ const FILES = {
   "vision.js": "sha256-9jimoOD1h/HXAPtib81d9ctsi5BbPbrnX8a8Hdt8Nak="
 };
 const PREFIX = 'wardrobe-studio-app-',
-  CACHE = PREFIX + '1.7.0-a3e2de6a0d',
+  CACHE = PREFIX + '1.8.0-dfb9c9623e',
   full = path => new URL(path, self.registration.scope).href,
   LIST = full('__files');
 
@@ -115,7 +115,7 @@ self.addEventListener('install', e => e.waitUntil((async () => {
   try {
     await Promise.all(Object.entries(FILES).map(async ([path, integrity]) => {
       for (const [c, list] of old) if (list[path] === integrity) { const r = await c.match(full(path)); if (r) return cache.put(full(path), r); }
-      const r = await fetch(full(path) + '?v=1.7.0-a3e2de6a0d', { cache: 'reload', integrity });
+      const r = await fetch(full(path) + '?v=1.8.0-dfb9c9623e', { cache: 'reload', integrity });
       if (!r.ok) throw new Error(path);
       await cache.put(full(path), r);
     }));

@@ -1,7 +1,12 @@
-<footer id="dev" class="wrap">
-<div id="inst" hidden><h2>Add it to your Home Screen</h2><p id="instHow"></p><div class="flex"><button type="button" class="go" id="instGo" hidden>Install</button></div></div>
-<p id="devSay">Everyone with this link starts from the same closet. Changes you make are saved on this device only, so back them up now and then.</p>
-<div class="flex"><button type="button" id="bkSave">Back up</button><button type="button" id="bkLoad">Restore a backup</button><button type="button" id="bkReset">Reset to shared closet</button></div>
-<p id="appState" style="margin-top:14px"></p>
-<input id="bkFile" type="file" accept=".json,application/json" hidden></footer>
+<section id="p-settings" class="wrap" hidden>
+<div class="head"><div><h1>Settings</h1></div></div>
+<div class="set"><h2>Backup</h2>
+<p id="devSay">Changes you make are saved on this device only, so back them up now and then.</p>
+<div class="flex"><button type="button" class="go" id="bkSave">Back up</button><button type="button" id="bkLoad">Import a backup</button></div>
+<input id="bkFile" type="file" accept=".json,application/json" hidden></div>
+<div class="set"><h2>Shared closet</h2>
+<p>Everyone with this link starts from the same closet. Resetting brings it back as it came and drops the changes on this device.</p>
+<div class="flex"><button type="button" id="bkReset">Reset to shared closet</button></div></div>
+<div class="set"><h2>About</h2><p id="appState"></p></div>
+</section></main>
 <dialog id="dFile" class="nar" aria-labelledby="dFileT"><div class="pad"><h2 id="dFileT">Your file is ready</h2><p class="q" id="dFileN"></p><div class="flex"><button type="button" class="go" id="dFileGo">Save or share</button><button type="button" id="dFileNo">Cancel</button></div></div></dialog>

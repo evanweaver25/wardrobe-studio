@@ -8,7 +8,8 @@ There is no account, server or paid AI. It is a static site that installs to a p
 
 - `studio/`: the app itself. The same files run as a page inside Claude.
 - `app/`: only for the installable app: storage, icons, fonts, offline worker and the update button.
-- `build.mjs`: puts the two together into `docs/`, which GitHub Pages serves (Settings, Pages, branch `main`, folder `/docs`).
+- `closet/`: the shared closet.
+- `build.mjs`: puts them together into `docs/`, which GitHub Pages serves (Settings, Pages, branch `main`, folder `/docs`).
 
 ## Releasing a change
 
@@ -31,9 +32,17 @@ Then open http://localhost:8000. Installing and offline use need `https` or `loc
 - **iPhone or iPad:** open the site in Safari, tap Share, then Add to Home Screen.
 - **Android:** open it in Chrome and tap Install.
 
-## Data
+## The shared closet
 
-Pieces, clients, looks and photos stay in the browser's storage on that device. They do not sync, and nothing personal belongs in this repo. Use **Back up** and **Restore a backup** at the bottom of every page to move or protect them. A backup includes client names and sizes, so keep it private.
+`closet/` holds the pieces, photos and looks that everyone with the link sees. To change it, tap **Back up** in the app, then:
+
+```sh
+node share.mjs "Wardrobe backup.json" && node build.mjs 1.2.1   # then commit and push
+```
+
+This repo is public, so `share.mjs` removes the name, sizes, budget and brief of every client not marked "(example)", and never includes the cart, invoice details or addresses.
+
+Changes made in the app stay on that device. When a new version brings a new shared closet, anything the device has not changed is updated and its own changes are kept. **Reset to shared closet** drops them.
 
 ## Prices and invoices
 

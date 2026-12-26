@@ -21,6 +21,7 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT);
 cpSync('studio', OUT, { recursive: true });
 cpSync('app', join(OUT, 'app'), { recursive: true });
+cpSync('closet', join(OUT, 'closet'), { recursive: true });
 cpSync('app/manifest.webmanifest', join(OUT, 'manifest.webmanifest')); // beside the page: its addresses are read from where it is
 for (const f of ['sw.js', 'version.txt', 'manifest.webmanifest', 'head.html', 'foot.html', 'update.html']) rmSync(join(OUT, 'app', f));
 

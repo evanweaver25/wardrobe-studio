@@ -6,14 +6,14 @@
   if (window.claude?.use) return;
   const $ = id => document.getElementById(id);
   const COLS = ['items', 'wardrobes', 'looks', 'cart', 'settings'];
-  const VERSION = '1.1.0';
+  const VERSION = '1.2.0';
   const clone = v => JSON.parse(JSON.stringify(v));
 
   /* ---------- IndexedDB ---------- */
   const opened = new Promise((ok, no) => {
-    const r = indexedDB.open('wardrobe-studio', 2);
-    r.onupgradeneeded = () => { for (const s of [...COLS, 'photos']) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s); };
-    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+    const r = indexedDB.open('wardrobe-studio', 3);
+    r.onupgradeneeded = () => { for (const s of [...COLS, 'photos', 'shared']) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s); };
+    r.onsuccess = () => { r.result.onversionchange = () => r.result.close(); ok(r.result); }; r.onerror = () => no(r.error);
   });
   const tx = async (stores, mode, work) => {
     const d = await opened;
@@ -32,6 +32,40 @@
   const urls = new Map();
   const show = (id, p) => { if (!urls.has(id)) urls.set(id, URL.createObjectURL(new Blob([p.bytes], { type: p.type }))); };
   const photosReady = all('photos').then(l => l.forEach(([id, p]) => show(id, p)));
+
+  /* ---------- the shared closet ----------
+     The app ships with one closet that everyone with the link sees. Changes made on a device stay on that device.
+     When a new version brings a new shared closet, every field the device has not changed takes the new value. */
+  let sharedPhotos = {};
+  const pic = id => urls.get(id) || sharedPhotos[id];
+  const canon = v => JSON.stringify(v, (_, x) => x && typeof x == 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a < b ? -1 : 1)) : x);
+  const same = (a, b) => canon(a) === canon(b);
+  function merge(base, mine, next) {
+    const out = { ...mine };
+    for (const k of new Set([...Object.keys(next), ...Object.keys(base || {})])) {
+      const store = (k == 'price' || k == 'variants' || k == 'checked') && (next.checked || 0) > (mine.checked || 0) && base && 'checked' in next;   // a newer price check wins
+      if (store || !(k in mine) && !base || base && same(mine[k], base[k])) { if (k in next) out[k] = next[k]; else delete out[k]; }
+    }
+    return out;
+  }
+  async function applyShared(force) {
+    const r = await fetch('closet/closet.json'); if (!r.ok) return; const c = await r.json(); sharedPhotos = c.photos;
+    const old = new Map(await all('shared')); if (!force && old.get('rev') === c.rev) return;
+    const local = {}; for (const k of Object.keys(c.data)) local[k] = new Map(await all(k));
+    await tx([...Object.keys(c.data), 'shared'], 'readwrite', t => {
+      const s = t.objectStore('shared'), seen = new Set;
+      for (const [k, list] of Object.entries(c.data)) for (const [id, next] of list) {
+        const key = k + '/' + id, base = old.get(key), mine = local[k].get(id); seen.add(key); s.put(next, key);
+        if (mine) t.objectStore(k).put(merge(base, mine, next), id);
+        else if (!base) t.objectStore(k).put(next, id);          // had it before and it is gone here: it was deleted on this device
+      }
+      for (const [key, base] of old) if (key != 'rev' && !seen.has(key)) {
+        const [k, id] = key.split('/'); s.delete(key); if (local[k]?.has(id) && same(local[k].get(id), base)) t.objectStore(k).delete(id);
+      }
+      s.put(c.rev, 'rev');
+    });
+  }
+  const sharedReady = applyShared().catch(e => console.error(e));
   const newId = () => crypto.randomUUID().replace(/-/g, '');
   const assets = {
     async upload(blob) {
@@ -49,10 +83,10 @@
   const subs = Object.fromEntries(COLS.map(c => [c, new Set]));
   const other = 'BroadcastChannel' in window ? new BroadcastChannel('wardrobe-studio') : null;
   async function fire(c) {
-    await photosReady;
+    await photosReady; await sharedReady;
     const rows = await all(c);
     const docs = rows.map(([id, d]) => ({ id, exists: true, data: () => {
-      const v = clone(d); if (c == 'items' && urls.has(v.photo)) v.local = urls.get(v.photo); return v; } }));
+      const v = clone(d); if (c == 'items' && pic(v.photo)) v.local = pic(v.photo); return v; } }));
     subs[c].forEach(f => f({ docs, metadata: { fromCache: false } }));
   }
   const changed = async c => { await fire(c); other?.postMessage(c); };
@@ -101,6 +135,7 @@
       const out = { app: 'wardrobe-studio', version: 1, saved: new Date().toISOString(), data: {}, photos: {} };
       for (const c of COLS) out.data[c] = await all(c);
       for (const [id, p] of await all('photos')) out.photos[id] = await toData(p);
+      for (const [, it] of out.data.items) if (!out.photos[it.photo] && sharedPhotos[it.photo]) { const r = await fetch(sharedPhotos[it.photo]); out.photos[it.photo] = await toData({ type: r.headers.get('content-type')?.split(';')[0] || 'image/webp', bytes: await r.arrayBuffer() }); }
       await downloads.save({ filename: `Wardrobe backup ${out.saved.slice(0, 10)}.json`, data: new Blob([JSON.stringify(out)], { type: 'application/json' }) });
       say(`Backed up ${count(out.data.items.length, 'piece')} and ${count(out.data.looks.length, 'look')}. The file includes client names and sizes, so keep it private.`);
     } catch (e) { if (e.message != 'cancelled') { console.error(e); say('The backup did not save. Try again.'); } }
@@ -124,11 +159,19 @@
     } catch (e) { console.error(e); say(/format|JSON|photo/.test(e.message + e.name) || e instanceof SyntaxError ? 'That file is not a Wardrobe studio backup. Nothing was changed.' : 'The backup could not be restored. Nothing was changed. Check that this device has free space.'); }
   };
 
+  $('bkReset').onclick = async () => {
+    const b = $('bkReset'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to drop your changes'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Reset to shared closet'; }, 5000); return; }
+    try {
+      await tx(['items', 'wardrobes', 'looks', 'cart', 'photos', 'shared'], 'readwrite', t => ['items', 'wardrobes', 'looks', 'cart', 'photos', 'shared'].forEach(s => t.objectStore(s).clear()));
+      await applyShared(true); location.reload();
+    } catch (e) { console.error(e); say('The reset did not finish. Try again.'); }
+  };
+
   /* ---------- home screen ---------- */
   const installed = navigator.standalone || matchMedia('(display-mode:standalone)').matches;
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform == 'MacIntel' && navigator.maxTouchPoints > 1;
   if (!installed) {
-    if (ios) { $('instHow').textContent = 'Tap the Share button, then Add to Home Screen. The installed app keeps its own copy, so add it first and restore your backup there.'; $('inst').hidden = false; }
+    if (ios) { $('instHow').textContent = 'Tap the Share button, then Add to Home Screen. The installed app keeps its own copy, so add it first and make your changes there.'; $('inst').hidden = false; }
     addEventListener('beforeinstallprompt', e => {
       e.preventDefault(); $('instHow').textContent = 'Open it from its own icon, full screen, even without a connection.'; $('inst').hidden = $('instGo').hidden = false;
       $('instGo').onclick = async () => { e.prompt(); if ((await e.userChoice).outcome == 'accepted') $('inst').hidden = true; };

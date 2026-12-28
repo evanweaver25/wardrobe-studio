@@ -44,6 +44,10 @@ This repo is public, so `share.mjs` removes the name, sizes, budget and brief of
 
 Changes made in the app stay on that device. When a new version brings a new shared closet, anything the device has not changed is updated and its own changes are kept. **Reset to shared closet** drops them.
 
+## Color groups
+
+Pieces that are the same item in different colors share a `group` id and show as one tile with a dot for each color. Every color is still its own piece, so looks, packing lists and the cart keep the exact one.
+
 ## Tags
 
 `tags.js` works out how dressy a piece is, the weather it suits and its material from the name and type. A tag set by hand is saved on the piece and always wins.

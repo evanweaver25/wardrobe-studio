@@ -53,21 +53,36 @@ const ar=id=>{const i=pic(id);return i?i.naturalWidth/i.naturalHeight:1};
 const uses=id=>S.looks.filter(l=>l.pieces.some(p=>p.id==id));
 const wname=w=>w?`${w.client||'No client'}, ${w.name}`:'';
 const link=it=>{const u=web(it.link);return u?el('a',{href:u,target:'_blank',rel:'noopener',title:'Open website',text:it.brand||new URL(u).hostname.replace(/^www\./,'')}):it.brand||''};
-function tile(it,extra){
+/* ---------- color groups: the same item in several colors. Each color stays a piece of its own, with its photo, price, link and sizes; they only share a group id ---------- */
+const byColor=(a,b)=>Object.keys(COLORS).indexOf(color(a))-Object.keys(COLORS).indexOf(color(b))||a.added-b.added,kin=it=>it.group?S.items.filter(i=>i.group==it.group).sort(byColor):[it];
+const plain=n=>{const a=n.replace(/ in .*$/i,''),b=a.split(' ').filter(w=>!Object.keys(COLORS).some(c=>c.toLowerCase()==w.toLowerCase())).join(' ');return b||a};   // "White Slub Classic Tee" and "Slub Classic Tee in Navy" are both a Slub Classic Tee
+const lineName=l=>{const n=l.map(i=>plain(i.name)),c=x=>n.filter(y=>y==x).length;return[...n].sort((a,b)=>c(b)-c(a)||a.length-b.length)[0]};
+const shown=new Map;   // the color last tapped in each group
+const bundle=l=>{const out=[],at={};for(const i of l){if(!i.group)out.push([i]);else if(at[i.group])at[i.group].push(i);else out.push(at[i.group]=[i])}return out.map(g=>g.sort(byColor))};
+function groupTile(l){
+  if(l.length<2)return tile(l[0]);const at=l.find(i=>i.id==shown.get(l[0].group))||l[0],few=l.length>5?[...l.filter(i=>i!=at).slice(0,3),at].sort(byColor):l;
+  const pick=i=>{shown.set(i.group,i.id);const n=groupTile(l);t.replaceWith(n);n.querySelector('.dots [aria-pressed=true]')?.focus({preventScroll:true})};
+  const t=tile(at,null,{name:lineName(l),dots:el('div',{class:'dots pickc',role:'group','aria-label':'Colors'},few.map(i=>el('button',{'aria-label':color(i)||i.name,title:color(i)||i.name,'aria-pressed':String(i==at),onclick:()=>pick(i)},el('i',{style:'background:'+hex(i)}))),l.length>few.length?el('button',{class:'more','aria-label':`${l.length-few.length} more colors`,text:'+'+(l.length-few.length),onclick:()=>piece(at)}):null)});return t}
+async function groupColors(ids){const l=ids.map(item).filter(Boolean);if(new Set(l.map(i=>i.type)).size>1){say('Choose pieces of the same type to group their colors.');return}
+  const old=new Set(l.map(i=>i.group).filter(Boolean)),g=[...old][0]||newId(),all=S.items.filter(i=>ids.includes(i.id)||old.has(i.group));sel=null;
+  try{for(const i of all)if(i.group!=g)await patch('items',i.id,{group:g});say(`${lineName(all)} now has ${n1(all.length,'color')}.`)}catch(e){say(saveFail(e))}draw()}
+async function ungroup(ids){sel=null;try{for(const i of ids)await patch('items',i,{group:''});say('These pieces are separate again.')}catch(e){say(saveFail(e))}draw()}
+
+function tile(it,extra,line){
   const on=sel?.has(it.id),n=uses(it.id).length;
   return el('div',{class:'tile'+(on?' on':'')},
     el('button',{'aria-label':(sel?'Select ':'Open ')+it.name,'aria-pressed':sel?String(!!on):null,onclick:()=>{if(sel){sel.has(it.id)?sel.delete(it.id):sel.add(it.id);draw()}else piece(it)}},el('span',{class:'ph'},el('img',{src:src(it),alt:'',loading:'lazy'}))),
-    sel&&el('span',{class:'tick'}),
-    el('div',{class:'cap'},el('b',{text:it.name}),el('span',{class:'sm'},it.price!=null?money(it.price):'',(it.brand||it.link)&&it.price!=null?' · ':'',link(it)),n?el('span',{class:'sm',text:'In '+n1(n,'look')}):null,extra))}
+    sel&&el('span',{class:'tick'}),line?.dots,
+    el('div',{class:'cap'},el('b',{text:line?.name||it.name}),el('span',{class:'sm'},it.price!=null?money(it.price):'',(it.brand||it.link)&&it.price!=null?' · ':'',link(it)),n?el('span',{class:'sm',text:'In '+n1(n,'look')}):null,extra))}
 function sections(list,extra){
   const out=[];   // short sections share a row on wide screens
-  for(const t of TYPES){const l=list.filter(i=>i.type==t);if(!l.length)continue;if(!out.length)out.push(el('div',{class:'wrap flow'}));
-    out[0].append(el('div',{class:'sec '+t.toLowerCase(),style:'--n:'+Math.min(l.length,6)},el('h2',{},t,el('span',{text:l.length})),el('div',{class:'tiles'},l.map(i=>tile(i,extra?.(i))))))}
+  for(const t of TYPES){const l=list.filter(i=>i.type==t),g=extra||sel?l.map(i=>[i]):bundle(l);if(!l.length)continue;if(!out.length)out.push(el('div',{class:'wrap flow'}));
+    out[0].append(el('div',{class:'sec '+t.toLowerCase(),style:'--n:'+Math.min(g.length,6)},el('h2',{},t,el('span',{text:l.length})),el('div',{class:'tiles'},g.map(c=>c.length>1?groupTile(c):tile(c[0],extra?.(c[0]))))))}
   return out}
 /* ---------- side scroll view: the same tiles, one swipeable row for each type ---------- */
 let view='grid';try{if(['side','rack'].includes(localStorage.wardrobeView))view='side'}catch{}   // 'rack' was saved by 1.4.0
 const setView=v=>{view=v;try{localStorage.wardrobeView=v}catch{}draw()};
-const lanes=list=>[el('div',{class:'wrap'},TYPES.map(t=>[t,list.filter(i=>i.type==t)]).filter(([,l])=>l.length).map(([t,l])=>el('div',{class:'sec lane '+t.toLowerCase()},el('h2',{},t,el('span',{text:l.length})),el('div',{class:'side',role:'group','aria-label':t},l.map(i=>tile(i))))))];
+const lanes=list=>[el('div',{class:'wrap'},TYPES.map(t=>[t,list.filter(i=>i.type==t)]).filter(([,l])=>l.length).map(([t,l])=>el('div',{class:'sec lane '+t.toLowerCase()},el('h2',{},t,el('span',{text:l.length})),el('div',{class:'side',role:'group','aria-label':t},(sel?l.map(i=>[i]):bundle(l)).map(groupTile)))))];
 /* ---------- tags ---------- */
 const words=i=>{const t=tagsOf(i);return[i.name,i.brand,i.type,color(i),...t.dress,...t.weather,...t.material].join(' ').toLowerCase()};
 const picked=()=>Object.values(F.tags).flat(),clearTags=()=>{for(const g in F.tags)F.tags[g]=[]};
@@ -275,8 +290,8 @@ function draw(){
   ({wardrobe:drawWardrobe,looks:drawLooks,packing:drawPacking,clients:drawClients,cart:drawCart})[tab]?.();
   const a=$('act');a.hidden=!(sel&&sel.size&&tab=='wardrobe');if(!a.hidden){const s=el('select',{'aria-label':'Add to wardrobe',style:'width:auto;max-width:190px;color:var(--navy);border-radius:23px',onchange:async e=>{const v=e.target.value,ids=[...sel];if(v=='+s'){e.target.value='';return editSub(null,ids)}if(v=='+w'){sel=null;return ward(null,ids)}
     const s=byId('subs',v);if(s){const add=ids.filter(i=>!s.pieces.includes(i));sel=null;await patch('subs',s.id,{pieces:[...s.pieces,...add]}).then(()=>say(add.length?`${n1(add.length,'piece')} added to ${s.name}.`:`Already in ${s.name}.`),e=>say(saveFail(e)));return draw()}
-    const w=byId('wardrobes',v);if(!w)return;const add=[...sel].filter(i=>!w.pieces.some(p=>p.id==i)).map(id=>({id,s:'To buy'}));sel=null;await patch('wardrobes',w.id,{pieces:[...w.pieces,...add]}).then(()=>say(`${n1(add.length,'piece')} added to ${wname(w)}.`),e=>say(saveFail(e)));draw()}});s.append(new Option('Add to wardrobe',''),el('optgroup',{label:'Sub wardrobes'},subs().filter(x=>x.id!=F.sub).map(x=>new Option(x.name,x.id)),new Option('New sub wardrobe…','+s')),el('optgroup',{label:'Client wardrobes'},S.wardrobes.map(w=>new Option(wname(w),w.id)),new Option('New client wardrobe…','+w')));const from=byId('subs',F.sub);
-    a.replaceChildren(el('div',{class:'flex'},el('span',{text:sel.size+' selected'}),el('span',{class:'flex push'},s,from?el('button',{text:'Remove from '+from.name,onclick:()=>{const ids=[...sel];sel=null;patch('subs',from.id,{pieces:from.pieces.filter(i=>!ids.includes(i))}).then(()=>say(`${n1(ids.length,'piece')} removed from ${from.name}. Still in the master wardrobe.`),e=>say(saveFail(e))).then(draw)}}):null,el('button',{text:'Tags',onclick:()=>tagPieces([...sel])}),el('button',{text:'Add to cart',onclick:()=>{const ids=[...sel];sel=null;addCart(ids).then(draw)}}),el('button',{class:'go',text:'Make a look',onclick:()=>{const ids=[...sel];sel=null;draw();editLook(null,{ids})}}))))}}
+    const w=byId('wardrobes',v);if(!w)return;const add=[...sel].filter(i=>!w.pieces.some(p=>p.id==i)).map(id=>({id,s:'To buy'}));sel=null;await patch('wardrobes',w.id,{pieces:[...w.pieces,...add]}).then(()=>say(`${n1(add.length,'piece')} added to ${wname(w)}.`),e=>say(saveFail(e)));draw()}});s.append(new Option('Add to…',''),el('optgroup',{label:'Sub wardrobes'},subs().filter(x=>x.id!=F.sub).map(x=>new Option(x.name,x.id)),new Option('New sub wardrobe…','+s')),el('optgroup',{label:'Client wardrobes'},S.wardrobes.map(w=>new Option(wname(w),w.id)),new Option('New client wardrobe…','+w')));const from=byId('subs',F.sub);
+    a.replaceChildren(el('div',{class:'flex'},el('span',{text:sel.size+' selected'}),el('span',{class:'flex push'},s,from?el('button',{text:'Remove from '+from.name,onclick:()=>{const ids=[...sel];sel=null;patch('subs',from.id,{pieces:from.pieces.filter(i=>!ids.includes(i))}).then(()=>say(`${n1(ids.length,'piece')} removed from ${from.name}. Still in the master wardrobe.`),e=>say(saveFail(e))).then(draw)}}):null,el('button',{text:'Tags',onclick:()=>tagPieces([...sel])}),sel.size>1?(g=>g&&[...sel].every(i=>item(i)?.group==g)?el('button',{text:'Ungroup colors',onclick:()=>ungroup([...sel])}):el('button',{text:'Group colors',onclick:()=>groupColors([...sel])}))(item([...sel][0])?.group):null,el('button',{text:'Add to cart',onclick:()=>{const ids=[...sel];sel=null;addCart(ids).then(draw)}}),el('button',{class:'go',text:'Make a look',onclick:()=>{const ids=[...sel];sel=null;draw();editLook(null,{ids})}}))))}}
 const go=t=>{if(t==tab&&t=='clients')open='';if(t==tab&&t=='packing')trip='';if(t==tab&&t=='wardrobe')F.sub='';tab=t;sel=null;if(location.hash!='#'+t)history.replaceState(null,'','#'+t);draw();scrollTo(0,0)};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 const fromHash=()=>{const t=location.hash.slice(1);if(TABS.includes(t)&&t!=tab){tab=t;draw()}};fromHash();addEventListener('hashchange',fromHash);
@@ -303,6 +318,7 @@ const visit=()=>{const u=web($('fLink').value);$('visit').hidden=!u;$('pCheck').
 $('fLink').oninput=()=>{visit();const g=fromLink($('fLink').value);if(!g)return;
   const a=[guess('fName',g.name)&&'name',guess('fBrand',g.brand)&&'brand',guess('fType',g.type)&&'type',guess('fColor',colorOf(g.name))&&'color'].filter(Boolean);if(a.length)hint(`Read the ${new Intl.ListFormat('en').format(a)} from the link. Check before saving.`);
   clearTimeout(lookT);if(NET&&canLook($('fLink').value))lookT=setTimeout(()=>ask(false),500)};
+let addTo=null,dirty=false;   // addTo: the piece a new color is being added to
 let lookT,found=null,pSubs=new Set,pTags={};   // pTags holds only the groups set by hand
 
 // The store's own answer beats a guess, but never what was typed by hand
@@ -322,9 +338,11 @@ function piece(it){
   $('cv').hidden=$('pTools').hidden=old;$('shot').hidden=!old;$('pDel').hidden=!old;if(old)$('shot').src=src(it);
   $('brands').replaceChildren(...[...new Set(S.items.map(i=>i.brand).filter(Boolean))].sort().map(b=>new Option(b)));
   $('fName').value=it?.name||'';$('fType').value=it?.type||'';$('fColor').value=it?color(it):'';$('fBrand').value=it?.brand||'';$('fPrice').value=it?.price??'';$('fSize').value=it?.size||'';$('fLink').value=it?.link||'';visit();
+  dirty=false;const from=!old&&addTo?item(addTo):null;if(from){$('pT').textContent=`New color of ${lineName(kin(from))}`;$('fName').value=lineName(kin(from));$('fType').value=from.type;$('fBrand').value=from.brand||'';$('fPrice').value=from.price??'';$('fSize').value=from.size||'';touched=new Set(['fName','fType','fBrand'])}
+  $('pColL').hidden=!old;if(old){const l=kin(it);$('pOut').hidden=l.length<2;$('pCol').replaceChildren(...l.map(i=>el('button',{type:'button','aria-label':color(i)||i.name,title:color(i)||i.name,'aria-pressed':String(i.id==it.id),onclick:()=>{if(i.id==it.id)return;if(dirty)return err('pErr','Save or cancel your changes first.');shown.set(i.group,i.id);piece(i)}},el('img',{src:src(i),alt:''}))),el('button',{type:'button',class:'plus','aria-label':'Add a color',title:'Add a color',text:'+',onclick:()=>{if(dirty)return err('pErr','Save or cancel your changes first.');addTo=it.id;$('file').value='';$('file').click()}}))}
   $('pCart').hidden=!old;$('pInL').hidden=old||!S.wardrobes.length;opts($('fIn'),[['','Master wardrobe only'],...S.wardrobes.map(w=>[w.id,wname(w)])],tab=='clients'?open:'');
   pTags=Object.fromEntries(Object.keys(GROUPS).filter(g=>it?.[g]).map(g=>[g,it[g]]));$('pTagD').open=false;showTags();
-  pSubs=new Set(old?S.subs.filter(s=>s.pieces.includes(it.id)).map(s=>s.id):tab=='wardrobe'&&F.sub?[F.sub]:[]);$('pSubL').hidden=!S.subs.length;$('pSub').replaceChildren(...subs().map(s=>el('button',{type:'button','aria-pressed':String(pSubs.has(s.id)),text:s.name,onclick:e=>{pSubs.has(s.id)?pSubs.delete(s.id):pSubs.add(s.id);e.currentTarget.ariaPressed=pSubs.has(s.id)}})));
+  pSubs=new Set(old?S.subs.filter(s=>s.pieces.includes(it.id)).map(s=>s.id):from?S.subs.filter(s=>s.pieces.includes(from.id)).map(s=>s.id):tab=='wardrobe'&&F.sub?[F.sub]:[]);$('pSubL').hidden=!S.subs.length;$('pSub').replaceChildren(...subs().map(s=>el('button',{type:'button','aria-pressed':String(pSubs.has(s.id)),text:s.name,onclick:e=>{pSubs.has(s.id)?pSubs.delete(s.id):pSubs.add(s.id);e.currentTarget.ariaPressed=pSubs.has(s.id)}})));
   const u=old?uses(it.id):[],ws=old?S.wardrobes.filter(w=>w.pieces.some(p=>p.id==it.id)):[];$('pUse').hidden=!old;$('pUse').textContent=old?[u.length?`In ${n1(u.length,'look')}`:'Not in a look yet',ws.length?`in ${ws.map(wname).join('; ')}`:''].filter(Boolean).join(', ')+(u.length&&it.price?`. ${money(Math.round(it.price/u.length))} per look.`:'.'):'';
   if(!$('dPiece').open)$('dPiece').showModal();$('dPiece').scrollTop=0}
 const NOUN=(g,c)=>g.noun=='pants'&&(c=='Navy'||c=='Blue'||c=='Light blue')?'jeans':g.noun;
@@ -350,7 +368,9 @@ $('add').onclick=pickFile;$('file').onchange=()=>files($('file').files);
 addEventListener('paste',e=>{if(e.clipboardData?.files.length&&!document.querySelector('dialog[open]')){e.preventDefault();files(e.clipboardData.files)}});
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(!document.querySelector('dialog[open]'))files(e.dataTransfer.files)});
 $('pCart').onclick=()=>{const id=cur.id,w=tab=='clients'?open:'';$('dPiece').close();addCart([id],w)};
-$('pCancel').onclick=()=>cur?$('dPiece').close():next();$('dPiece').onclose=()=>{job++;last=null;queue=[]};
+$('pCancel').onclick=()=>cur?$('dPiece').close():next();$('dPiece').onclose=()=>{job++;last=null;queue=[];addTo=null;if(tab=='wardrobe')draw()};
+$('pForm').addEventListener('input',()=>dirty=true);for(const b of['pTagB','pSub'])$(b).addEventListener('click',()=>dirty=true);
+$('pOut').onclick=async()=>{const it=cur;try{await patch('items',it.id,{group:''});$('dPiece').close();say(`${it.name} is on its own again.`)}catch(x){err('pErr',saveFail(x))}};
 $('pForm').onsubmit=async e=>{
   e.preventDefault();err('pErr');const pr=price($('fPrice').value),lk=web($('fLink').value),bad=(t,i)=>{err('pErr',t);$(i).focus()};
   if(!$('fType').value)return bad('Choose a type so the piece lands in the right section.','fType');if(Number.isNaN(pr))return bad('Enter the price as a number, such as 49.99.','fPrice');if($('fLink').value.trim()&&!lk)return bad('That link does not look like a website. Paste the full address from your browser.','fLink');
@@ -359,7 +379,8 @@ $('pForm').onsubmit=async e=>{
   try{
     if(it){await patch('items',it.id,{...f,typeOk:it.typeOk||f.type==it.type&&!!typeOf(f.name)&&typeOf(f.name)!=f.type});await file(it.id)}
     else{const o=trimmed(photo,mask);if(!o){err('pErr','Nothing is left of the piece. Use Undo or Restore first.');return}
-      const blob=await new Promise(r=>o.toBlob(r,'image/webp',.9)),id=newId(),row={...f,added:Date.now(),typeOk:true};busy('Saving',1);
+      const blob=await new Promise(r=>o.toBlob(r,'image/webp',.9)),id=newId(),row={...f,added:Date.now(),typeOk:true},from=addTo&&item(addTo);busy('Saving',1);
+      if(from){const base=lineName(kin(from));row.group=from.group||newId();if(row.name==base&&row.color)row.name=`${base} in ${row.color}`;if(!from.group)await patch('items',from.id,{group:row.group});shown.set(row.group,id)}
       if(db&&assets){const up=await assets.upload(blob);await put('items',id,{...row,photo:up.id})}else if(db)throw Error('no uploads');else{S.items.push({...row,id,local:URL.createObjectURL(blob)});measure();draw()}
       await file(id);const w=byId('wardrobes',$('fIn').value);if(w)await patch('wardrobes',w.id,{pieces:[...w.pieces,{id,s:'To buy'}]})}
     if(my==job)it?$('dPiece').close():next()

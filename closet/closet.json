@@ -1,5 +1,5 @@
 {
- "rev": "13ac438cdb27",
+ "rev": "e7191b13bfef",
  "data": {
   "items": [
    [
@@ -87,7 +87,8 @@
        "l": "XXL - 46"
       }
      ],
-     "checked": 1798241000000
+     "checked": 1798241000000,
+     "group": "jackshirt"
     }
    ],
    [
@@ -1479,7 +1480,8 @@
        "l": "XXL - 46"
       }
      ],
-     "checked": 1798241000000
+     "checked": 1798241000000,
+     "group": "jackshirt"
     }
    ],
    [
@@ -1501,7 +1503,8 @@
        "l": "One size"
       }
      ],
-     "checked": 1798241000000
+     "checked": 1798241000000,
+     "group": "mercercap"
     }
    ],
    [
@@ -1727,7 +1730,8 @@
        "l": "XXL - 46"
       }
      ],
-     "checked": 1798241000000
+     "checked": 1798241000000,
+     "group": "jackshirt"
     }
    ],
    [
@@ -1749,7 +1753,8 @@
        "l": "One size"
       }
      ],
-     "checked": 1798241000000
+     "checked": 1798241000000,
+     "group": "mercercap"
     }
    ],
    [

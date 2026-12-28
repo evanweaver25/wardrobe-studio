@@ -167,17 +167,22 @@ $('nForm').onsubmit=async e=>{e.preventDefault();let what=$('nWhat').value.trim(
   await saveRows(trip,l=>[...l,...Array.from({length:+$('nQty').textContent},()=>({id:newId(),label:what,piece:'',packed:false}))]);$('dPlan').close()};
 
 // One piece for a planned row, or several added straight onto the list
-const match=(i,label)=>{const k=one(label).toLowerCase().replace(/([^s])s$/,'$1');return(k=='t-shirt'?/\b(t-?shirts?|tees?)\b/:k=='pant'?/pant|trouser|chino|jean/:new RegExp('\\b'+k.replace(/[^a-z0-9 -]/g,''))).test(words(i))};
-function pickFor(r){slot=r?r.id:'';pSet=new Set;const t=byId('trips',trip),types=TYPES.filter(x=>S.items.some(i=>i.type==x));
-  const type=r?(TYPES.includes(r.label)?r.label:S.items.find(i=>match(i,r.label))?.type||typeOf(r.label)||''):'';
-  $('gFind').value='';opts($('gType'),[['','All types'],...types],types.includes(type)?type:'');
+// What belongs under each planned item: the section it comes from, the words to look for, and the words that rule a piece out
+const TEE=/\b(t-?shirts?|tees?)\b/i,FITS={'t-shirt':['Tops',TEE],shirt:['Tops',/shirt|oxford|blouse|polo/i,TEE],sweater:['Tops',/sweater|sweatshirt|crew|knit|cardigan|hoodie|pullover/i,TEE],
+  pants:['Bottoms',null,/shorts|skirt/i],jeans:['Bottoms',/jeans?\b|denim/i],shorts:['Bottoms',/shorts/i],jacket:['Outerwear',null,/\b(pea|top|over)?coat\b|parka/i],coat:['Outerwear',/\b(pea|top|over)?coat\b|parka/i],
+  dress:['Dresses'],shoes:['Shoes'],hat:['Hats'],bag:['Bags'],top:['Tops'],bottom:['Bottoms'],outerwear:['Outerwear'],accessorie:['Accessories'],
+  sneakers:['Shoes',/sneaker|trainer|running/i],socks:['Accessories',/\bsocks?\b/i],underwear:['',/underwear|boxers?\b|\bbriefs\b/i],swimwear:['',/swim|bikini|trunks/i],belt:['Accessories',/\bbelts?\b/i],watch:['Accessories',/\bwatch/i],tie:['Accessories',/\bties?\b/i],toiletrie:['',/toiletr/i],toiletries:['',/toiletr/i]};
+const match=(i,label)=>{const k=one(label).toLowerCase(),f=FITS[k];if(!f)return new RegExp('\\b'+k.replace(/([^s])s$/,'$1').replace(/[^a-z0-9 -]/g,'')).test(words(i));const[type,yes,no]=f,t=`${i.name} ${tagsOf(i).material.join(' ')}`;return(!type||i.type==type)&&(!yes||yes.test(t))&&!(no&&no.test(t))};
+function pickFor(r){slot=r?r.id:'';pSet=new Set;const types=TYPES.filter(x=>S.items.some(i=>i.type==x));
+  // a planned row opens on just its own category, with everything else one choice away
+  $('gFind').value='';opts($('gType'),[...(r?[['kind',r.label]]:[]),['','All types'],...types],r?'kind':'');
   $('gT').textContent=r?`Choose ${one(r.label).toLowerCase()}`:'Add pieces';$('gGo').hidden=!!r;$('gOff').hidden=!(r&&item(r.piece));packGrid();$('dPack').showModal();$('dPack').scrollTop=0;
   if(!S.items.length)$('gGrid').replaceChildren(el('p',{class:'q',text:'The master wardrobe is empty.'}))}
 function packGrid(){const t=byId('trips',trip),r=t.rows.find(x=>x.id==slot),q=$('gFind').value.toLowerCase(),type=$('gType').value,used=new Set(t.rows.map(x=>x.piece));
-  const l=S.items.filter(i=>(!used.has(i.id)||i.id==r?.piece)&&(!type||i.type==type)&&(!q||words(i).includes(q))).sort((a,b)=>(r?match(b,r.label)-match(a,r.label):0)||TYPES.indexOf(a.type)-TYPES.indexOf(b.type));
+  const l=S.items.filter(i=>(!used.has(i.id)||i.id==r?.piece)&&(type=='kind'?match(i,r.label):!type||i.type==type)&&(!q||words(i).includes(q))).sort((a,b)=>(r?match(b,r.label)-match(a,r.label):0)||TYPES.indexOf(a.type)-TYPES.indexOf(b.type));
   $('gGrid').replaceChildren(...l.length?l.map(i=>{const on=r?r.piece==i.id:pSet.has(i.id);return el('button',{type:'button',class:on?'on':'','aria-pressed':String(on),onclick:async()=>{
       if(r){await saveRows(trip,rows=>rows.map(x=>x.id==r.id?{...x,piece:i.id,packed:x.piece==i.id&&x.packed}:x));$('dPack').close();return}
-      pSet.has(i.id)?pSet.delete(i.id):pSet.add(i.id);const at=$('gGrid').scrollTop;packGrid();$('gGrid').scrollTop=at}},el('span',{class:'ph'},el('img',{src:src(i),alt:'',loading:'lazy'})),r?null:el('span',{class:'tick'}),i.name)}):[el('p',{class:'q',text:'No pieces match.'})]);
+      pSet.has(i.id)?pSet.delete(i.id):pSet.add(i.id);const at=$('gGrid').scrollTop;packGrid();$('gGrid').scrollTop=at}},el('span',{class:'ph'},el('img',{src:src(i),alt:'',loading:'lazy'})),r?null:el('span',{class:'tick'}),i.name)}):[el('p',{class:'q',style:'grid-column:1/-1',text:type=='kind'&&!q?`No ${r.label.toLowerCase()} to choose. Pick All types to see everything.`:'No pieces match.'})]);
   $('gGo').textContent=pSet.size?`Add ${n1(pSet.size,'piece')}`:'Add';$('gGo').disabled=!pSet.size}
 $('gFind').oninput=$('gType').onchange=packGrid;$('gFind').onkeydown=e=>{if(e.key=='Enter')e.preventDefault()};
 $('gGo').onclick=async()=>{await saveRows(trip,l=>[...l,...[...pSet].map(item).filter(Boolean).map(i=>({id:newId(),label:i.type,piece:i.id,packed:false}))]);$('dPack').close()};

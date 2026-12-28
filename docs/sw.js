@@ -2,7 +2,7 @@
    fingerprint, so a copy is only ever complete and from one version: a file that does not match fails the download, and the
    old copy carries on. Files that did not change are taken from the old copy, so most updates are small. */
 const FILES = {
-  "app.js": "sha256-ADkmQKqaooUoEqtDrGRtmyQfJGa08zKAuZ5yGjwbGLg=",
+  "app.js": "sha256-tybHlazev551GjWreDJLV5vU/tBatya2+MW3AH1961s=",
   "app/app.css": "sha256-FN9XrFD07Zavfs7Ad16puk1d0y0laMGqpm8n0UkkjAA=",
   "app/fonts/OFL-Jost.txt": "sha256-GvNDik1fDtK9vFdRpaZ+v21TczQWEYS3+7aFA+8OoMU=",
   "app/fonts/OFL-Playfair-Display.txt": "sha256-VmvoFPjpbpPfoWEBMxVX62tUZ+ngP2J8CRD+k8oSMA4=",
@@ -16,7 +16,7 @@ const FILES = {
   "app/icons/maskable-512.png": "sha256-XLXhF2e5fTN8dnZCe1zXpsk1qwkjiYUZIIjWpAjkUHk=",
   "app/ort-wasm-simd-threaded.mjs": "sha256-MN2FHZwAYilAUA9x3dL/iCDFy2UnCBYIAXW5WHBThag=",
   "app/ort.mjs": "sha256-5TOS6l8OZUrPGGbBZWSzQGYe1dI49pLDwr1AuUD5JKI=",
-  "app/platform.js": "sha256-O92KFAjCudN4cdsxTlHNvHFAqCj/0x9eP5aq5gEmj+I=",
+  "app/platform.js": "sha256-vaUjZ9YsoL23OBfQRsNX9IbLUrp0Tl4dlucL5MlfZJA=",
   "board.js": "sha256-HT82xCgIhJ7GB8GEQWO2NvQbUI/5v+GHCGFzkfYqpbs=",
   "cart.js": "sha256-e/OubRj0EeYU9BRrPTQlD8dvLF+I0SxknnzPgjjuHRU=",
   "closet/closet.json": "sha256-TaHAuu/UWT3hHnVBD8Tm7tBrOtJZauYqkzMrVplCNaE=",
@@ -108,7 +108,7 @@ const FILES = {
   "vision.js": "sha256-9jimoOD1h/HXAPtib81d9ctsi5BbPbrnX8a8Hdt8Nak="
 };
 const PREFIX = 'wardrobe-studio-app-',
-  CACHE = PREFIX + '1.10.1-86b1ebe0b8',
+  CACHE = PREFIX + '1.10.2-4f57b0f143',
   full = path => new URL(path, self.registration.scope).href,
   LIST = full('__files');
 
@@ -120,7 +120,7 @@ self.addEventListener('install', e => e.waitUntil((async () => {
   try {
     await Promise.all(Object.entries(FILES).map(async ([path, integrity]) => {
       for (const [c, list] of old) if (list[path] === integrity) { const r = await c.match(full(path)); if (r) return cache.put(full(path), r); }
-      const r = await fetch(full(path) + '?v=1.10.1-86b1ebe0b8', { cache: 'reload', integrity });
+      const r = await fetch(full(path) + '?v=1.10.2-4f57b0f143', { cache: 'reload', integrity });
       if (!r.ok) throw new Error(path);
       await cache.put(full(path), r);
     }));

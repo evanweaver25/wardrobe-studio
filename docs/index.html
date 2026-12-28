@@ -165,9 +165,9 @@ dialog{border:0;padding:0;background:var(--paper);color:var(--navy);width:min(94
 <div class="foot"><button type="button" data-x>Cancel</button><button class="go">Save list</button></div>
 <button type="button" class="bare" id="rClear" hidden style="justify-self:start">Untick everything</button>
 <button type="button" class="bare del" id="rDel" hidden>Delete this list</button></form></dialog>
-<dialog id="dPlan" class="nar" aria-labelledby="nT"><form id="nForm" class="pad" novalidate><h2 id="nT">Plan items</h2>
-<label>Name<input id="nWhat" autocomplete="off" maxlength="40" placeholder="Dressy pants"></label>
-<label>Category<select id="nCat"></select></label>
+<dialog id="dPlan" class="nar" aria-labelledby="nT"><form id="nForm" class="pad" novalidate><h2 id="nT" tabindex="-1" autofocus>Plan items</h2>
+<div class="chips" id="nChips" role="group" aria-label="Category"></div>
+<label>Name<input id="nWhat" autocomplete="off" maxlength="40" placeholder="Optional, such as Dressy pants"></label>
 <div class="step" role="group" aria-label="How many"><span class="q sm">How many</span><span class="qty"><button type="button" id="nLess" aria-label="One less">−</button><span id="nQty" aria-live="polite">1</span><button type="button" id="nMore" aria-label="One more">+</button></span></div>
 <p class="err" id="nErr" role="alert" hidden></p>
 <div class="foot"><button type="button" data-x>Cancel</button><button class="go">Add to list</button></div></form></dialog>

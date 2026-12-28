@@ -138,7 +138,7 @@ function drawPacking(){
   if(!t){trip='';const l=trips();p.replaceChildren(el('div',{class:'head'},el('div',{},el('h1',{text:'Packing'}),el('p',{text:l.length?n1(l.length,'list'):'Plan it, then tick it off'})),el('span',{class:'push'},l.length?el('button',{class:'go',text:'New list',onclick:()=>editTrip(null)}):null)),
     l.length?el('div',{class:'cards'},l.map(x=>el('button',{class:'card trip',onclick:()=>{trip=x.id;draw();scrollTo(0,0)}},el('span',{},el('h3',{text:x.name}),el('span',{class:'sm q',text:x.rows.length?`${packed(x)} of ${x.rows.length} packed`:'Empty'}),el('span',{class:'meter'},el('i',{style:`width:${x.rows.length?packed(x)/x.rows.length*100:0}%`})))))):el('div',{class:'empty'},el('h2',{text:'No packing lists yet'}),el('button',{class:'go',text:'New list',onclick:()=>editTrip(null)})));return}
   const groups=new Map;for(const r of t.rows){const c=catOfRow(r);if(!groups.has(c))groups.set(c,[]);groups.get(c).push(r)}
-  const row=(r,n,c)=>{const it=item(r.piece),own=nameOf(r),name=it?it.name:own||`Choose ${one(c).toLowerCase()}`,say=it?it.name:`${own||one(c)} ${n}`;
+  const row=(r,n,c)=>{const it=item(r.piece),own=nameOf(r),name=it?it.name:own||`Choose ${single(c)}`,say=it?it.name:`${own||single(c)} ${n}`;
     return el('li',{class:r.packed?'done':''},el('label',{class:'tk'},el('input',{type:'checkbox',checked:r.packed,'data-r':r.id,'aria-label':`Packed: ${say}`,onchange:e=>{const on=e.target.checked;saveRows(t.id,l=>l.map(x=>x.id==r.id?{...x,packed:on}:x))}})),
       el('button',{class:'fill',onclick:()=>pickFor(r)},el('span',{class:'th'+(it?'':' none')},it?el('img',{src:src(it),alt:''}):'+'),el('span',{},it&&own?el('span',{class:'sm q own',text:own}):null,el('span',{class:it||own?'':'q',text:name}))),
       el('button',{class:'x','aria-label':'Remove row '+say,text:'×',onclick:()=>saveRows(t.id,l=>l.filter(x=>x.id!=r.id))}))};
@@ -146,7 +146,7 @@ function drawPacking(){
   p.replaceChildren(el('button',{class:'bare',text:'All lists',onclick:()=>{trip='';draw()}}),
     el('div',{class:'head',style:'margin-top:8px'},el('div',{},el('h1',{text:t.name}),el('p',{text:t.rows.length?`${packed(t)} of ${t.rows.length} packed`:'Nothing on it yet'})),el('span',{class:'push'},el('button',{text:'Edit',onclick:()=>editTrip(t)}))),
     el('div',{class:'flex'},el('button',{class:'go',text:'Plan items',onclick:planRows}),el('button',{text:'Add pieces',disabled:!S.items.length,onclick:()=>pickFor(null)})),
-    el('div',{class:'packs'},CATEGORIES.filter(c=>groups.has(c)).map(c=>{const l=groups.get(c);return el('section',{class:'pack'},el('h2',{},c,el('span',{text:`${l.filter(r=>r.packed).length}/${l.length}`})),el('ul',{},l.map((r,i)=>row(r,i+1,c))))})));
+    el('div',{class:'packs'},TYPES.filter(c=>groups.has(c)).map(c=>{const l=groups.get(c);return el('section',{class:'pack'},el('h2',{},c,el('span',{text:`${l.filter(r=>r.packed).length}/${l.length}`})),el('ul',{},l.map((r,i)=>row(r,i+1,c))))})));
   if(had)p.querySelector(`[data-r="${had}"]`)?.focus({preventScroll:true})}
 
 let curT=null;
@@ -156,8 +156,7 @@ $('rForm').onsubmit=async e=>{e.preventDefault();const name=$('rName').value.tri
 $('rClear').onclick=()=>{saveRows(curT.id,l=>l.map(r=>({...r,packed:false})));$('dTrip').close()};
 $('rDel').onclick=async()=>{if(!sure($('rDel'),'Tap again to delete'))return;try{await drop('trips',curT.id);trip='';$('dTrip').close();draw()}catch(x){err('rErr',saveFail(x))}};
 
-// Every row sits under one category, worked out from its name or from the piece in it
-const CATEGORIES=['T-shirts','Shirts','Sweaters','Pants','Shorts','Dresses','Jackets','Coats','Shoes','Socks','Underwear','Swimwear','Belts','Ties','Watches','Hats','Bags','Accessories','Toiletries','Other'];
+// What a name or a piece says it is
 const SAYS=[['Socks',/\bsocks?\b/],['Underwear',/underwear|boxers?\b|\bbriefs\b|\bbras?\b/],['Swimwear',/swim|bikini|\btrunks\b/],['T-shirts',/\b(t-?shirts?|tees?|tanks?)\b/],['Shorts',/\bshorts\b/],['Pants',/pants?\b|jeans?\b|trousers?\b|chinos?\b|slacks|leggings|joggers/],
   ['Shoes',/shoes?\b|sneakers?\b|loafers?\b|boots?\b|heels?\b|sandals?\b|slippers?\b|trainers?\b|\bflats\b/],['Sweaters',/sweaters?\b|sweatshirts?\b|hoodies?\b|cardigans?\b|pullovers?\b|crewneck/],['Jackets',/jackets?\b|blazers?\b|sport ?coats?\b|overshirts?\b|\bvests?\b|puffer/],['Coats',/coats?\b|parkas?\b/],['Shirts',/shirts?\b|blouses?\b|\bpolos?\b|oxford|button.?downs?/],['Dresses',/\bdress(es)?\b|gowns?\b/],
   ['Belts',/\bbelts?\b/],['Ties',/\b(bow )?ties?\b/],['Watches',/\bwatch(es)?\b/],['Hats',/\bhats?\b|\bcaps?\b|ballcap|beanie/],['Bags',/\bbags?\b|backpack|duff?el|briefcase|\btote\b|purse|clutch|suitcase/],['Accessories',/sunglasses|glasses|scarf|scarves|gloves?\b|bracelet|necklace|earrings?|jewelry|\brings?\b|\bcuffs?\b|accessor/],['Toiletries',/toiletr|tooth|shampoo|razor|deodorant|makeup|sunscreen/]];
@@ -165,36 +164,40 @@ const catOfText=t=>{const v=String(t).toLowerCase();return SAYS.find(([,r])=>r.t
 function catOfPiece(i){const c=catOfText(i.name),first=(...ok)=>ok.includes(c)?c:'';
   if(['Socks','Underwear','Swimwear'].includes(c))return c;
   return{Tops:first('T-shirts','Sweaters')||(/\bcrew\b/i.test(i.name)?'Sweaters':'Shirts'),Bottoms:first('Shorts')||'Pants',Outerwear:/\b(pea|top|over)?coat\b|parka/i.test(i.name)?'Coats':'Jackets',Accessories:first('Belts','Ties','Watches')||'Accessories'}[i.type]||i.type}
-const PLAIN=['Tops','Bottoms','Outerwear'];   // sections that say less than a category does
-const catOfRow=r=>CATEGORIES.includes(r.label)?r.label:(item(r.piece)&&catOfPiece(item(r.piece)))||catOfText(r.label)||'Other';
-const nameOf=r=>r.name??([...CATEGORIES,...PLAIN].includes(r.label)?'':r.label);
+// Rows group under the wardrobe's own sections; the words above only suggest one and put the closest pieces first
+const SECTION={'T-shirts':'Tops',Shirts:'Tops',Sweaters:'Tops',Pants:'Bottoms',Shorts:'Bottoms',Dresses:'Dresses',Jackets:'Outerwear',Coats:'Outerwear',Shoes:'Shoes',Socks:'Accessories',Belts:'Accessories',Ties:'Accessories',Watches:'Accessories',Accessories:'Accessories',Hats:'Hats',Bags:'Bags'};
+const typeFor=t=>SECTION[catOfText(t)]||'';
+const catOfRow=r=>TYPES.includes(r.label)?r.label:item(r.piece)?.type||SECTION[r.label]||typeFor(r.label)||'Accessories';
+const nameOf=r=>r.name||(TYPES.includes(r.label)||r.piece?'':one(r.label));
+const single=t=>t=='Accessories'?'accessory':one(t).toLowerCase();
 
 const count=n=>{$('nQty').textContent=n;$('nLess').disabled=n<2;$('nMore').disabled=n>29};
-let chose=false;
-opts($('nCat'),[['','Choose'],...CATEGORIES]);
-function planRows(){err('nErr');$('nWhat').value='';$('nCat').value='';chose=false;count(1);$('dPlan').showModal()}
-$('nWhat').oninput=()=>{if(!chose)$('nCat').value=catOfText($('nWhat').value)};$('nCat').onchange=()=>{chose=!!$('nCat').value};
+let chose=false,nCat='';
+const marked=()=>{for(const b of $('nChips').children)b.ariaPressed=String(b.textContent==nCat)};
+$('nChips').replaceChildren(...TYPES.map(t=>el('button',{type:'button',text:t,'aria-pressed':'false',onclick:()=>{nCat=t;chose=true;err('nErr');marked()}})));
+function planRows(){err('nErr');$('nWhat').value='';nCat='';chose=false;marked();count(1);$('dPlan').showModal();$('nT').focus()}
+$('nWhat').oninput=()=>{if(!chose){nCat=typeFor($('nWhat').value);marked()}};
 $('nLess').onclick=()=>count(+$('nQty').textContent-1);$('nMore').onclick=()=>count(+$('nQty').textContent+1);
-$('nForm').onsubmit=async e=>{e.preventDefault();let what=$('nWhat').value.trim();const cat=$('nCat').value||(what?'Other':'');if(!cat){err('nErr','Type a name or choose a category.');$('nWhat').focus();return}
-  if([cat,one(cat)].some(k=>k.toLowerCase()==what.toLowerCase()))what='';
-  await saveRows(trip,l=>[...l,...Array.from({length:+$('nQty').textContent},()=>({id:newId(),label:cat,name:what,piece:'',packed:false}))]);$('dPlan').close()};
+$('nForm').onsubmit=async e=>{e.preventDefault();let what=$('nWhat').value.trim();if(!nCat){err('nErr','Choose a category.');return}
+  if([nCat,single(nCat)].some(k=>k.toLowerCase()==what.toLowerCase()))what='';
+  await saveRows(trip,l=>[...l,...Array.from({length:+$('nQty').textContent},()=>({id:newId(),label:nCat,name:what,piece:'',packed:false}))]);$('dPlan').close()};
 
 // One piece for a planned row, or several added straight onto the list
 // Pieces that answer to more of the row's name come first: "blue pants" leads with the blue ones
-const fits=(i,name)=>{const w=words(i);return name.toLowerCase().split(/\s+/).filter(x=>x.length>2).reduce((n,x)=>n+(/^(dressy|formal|smart|nice)$/.test(x)?+tagsOf(i).dress.some(d=>d!='Casual'):+w.includes(x.replace(/s$/,''))),0)};
-function pickFor(r){slot=r?r.id:'';pSet=new Set;const types=TYPES.filter(x=>S.items.some(i=>i.type==x)),cat=r?catOfRow(r):'',kind=!!cat&&cat!='Other';
+const fits=(i,name)=>{const w=words(i),k=catOfText(name);return (k&&catOfPiece(i)==k?2:0)+name.toLowerCase().split(/\s+/).filter(x=>x.length>2).reduce((n,x)=>n+(/^(dressy|formal|smart|nice)$/.test(x)?+tagsOf(i).dress.some(d=>d!='Casual'):+w.includes(x.replace(/s$/,''))),0)};
+function pickFor(r){slot=r?r.id:'';pSet=new Set;const types=TYPES.filter(x=>S.items.some(i=>i.type==x)),cat=r?catOfRow(r):'';
   // a planned row opens on just its own category, with everything else one choice away
-  $('gFind').value='';opts($('gType'),[...(kind?[['kind',cat]]:[]),['','All types'],...types],kind?'kind':'');
-  $('gT').textContent=r?`Choose ${(nameOf(r)||(kind?one(cat):'a piece')).toLowerCase()}`:'Add pieces';$('gGo').hidden=!!r;$('gOff').hidden=!(r&&item(r.piece));packGrid();$('dPack').showModal();$('dPack').scrollTop=0;
+  $('gFind').value='';opts($('gType'),[['','All types'],...new Set([...(cat?[cat]:[]),...types])],cat);
+  $('gT').textContent=r?`Choose ${(nameOf(r)||single(cat)).toLowerCase()}`:'Add pieces';$('gGo').hidden=!!r;$('gOff').hidden=!(r&&item(r.piece));packGrid();$('dPack').showModal();$('dPack').scrollTop=0;
   if(!S.items.length)$('gGrid').replaceChildren(el('p',{class:'q',text:'The master wardrobe is empty.'}))}
 function packGrid(){const t=byId('trips',trip),r=t.rows.find(x=>x.id==slot),q=$('gFind').value.toLowerCase(),type=$('gType').value,used=new Set(t.rows.map(x=>x.piece));
-  const cat=r?catOfRow(r):'',own=r?nameOf(r):'',l=S.items.filter(i=>(!used.has(i.id)||i.id==r?.piece)&&(type=='kind'?catOfPiece(i)==cat:!type||i.type==type)&&(!q||words(i).includes(q))).sort((a,b)=>(r?fits(b,own)-fits(a,own):0)||TYPES.indexOf(a.type)-TYPES.indexOf(b.type));
+  const cat=r?catOfRow(r):'',own=r?nameOf(r):'',l=S.items.filter(i=>(!used.has(i.id)||i.id==r?.piece)&&(!type||i.type==type)&&(!q||words(i).includes(q))).sort((a,b)=>(r?fits(b,own)-fits(a,own):0)||TYPES.indexOf(a.type)-TYPES.indexOf(b.type));
   $('gGrid').replaceChildren(...l.length?l.map(i=>{const on=r?r.piece==i.id:pSet.has(i.id);return el('button',{type:'button',class:on?'on':'','aria-pressed':String(on),onclick:async()=>{
       if(r){await saveRows(trip,rows=>rows.map(x=>x.id==r.id?{...x,piece:i.id,packed:x.piece==i.id&&x.packed}:x));$('dPack').close();return}
-      pSet.has(i.id)?pSet.delete(i.id):pSet.add(i.id);const at=$('gGrid').scrollTop;packGrid();$('gGrid').scrollTop=at}},el('span',{class:'ph'},el('img',{src:src(i),alt:'',loading:'lazy'})),r?null:el('span',{class:'tick'}),i.name)}):[el('p',{class:'q',style:'grid-column:1/-1',text:type=='kind'&&!q?`No ${cat.toLowerCase()} to choose. Pick All types to see everything.`:'No pieces match.'})]);
+      pSet.has(i.id)?pSet.delete(i.id):pSet.add(i.id);const at=$('gGrid').scrollTop;packGrid();$('gGrid').scrollTop=at}},el('span',{class:'ph'},el('img',{src:src(i),alt:'',loading:'lazy'})),r?null:el('span',{class:'tick'}),i.name)}):[el('p',{class:'q',style:'grid-column:1/-1',text:type&&!q?`No ${type.toLowerCase()} to choose. Pick All types to see everything.`:'No pieces match.'})]);
   $('gGo').textContent=pSet.size?`Add ${n1(pSet.size,'piece')}`:'Add';$('gGo').disabled=!pSet.size}
 $('gFind').oninput=$('gType').onchange=packGrid;$('gFind').onkeydown=e=>{if(e.key=='Enter')e.preventDefault()};
-$('gGo').onclick=async()=>{await saveRows(trip,l=>[...l,...[...pSet].map(item).filter(Boolean).map(i=>({id:newId(),label:catOfPiece(i),piece:i.id,packed:false}))]);$('dPack').close()};
+$('gGo').onclick=async()=>{await saveRows(trip,l=>[...l,...[...pSet].map(item).filter(Boolean).map(i=>({id:newId(),label:i.type,piece:i.id,packed:false}))]);$('dPack').close()};
 $('gOff').onclick=async()=>{await saveRows(trip,l=>l.map(x=>x.id==slot?{...x,piece:'',packed:false}:x));$('dPack').close()};
 
 /* ---------- client wardrobes ---------- */

@@ -2,7 +2,7 @@
    fingerprint, so a copy is only ever complete and from one version: a file that does not match fails the download, and the
    old copy carries on. Files that did not change are taken from the old copy, so most updates are small. */
 const FILES = {
-  "app.js": "sha256-n6krfVKnUH3ns0GcowmiWApKIt3S3q+tEvB3WJK1MUg=",
+  "app.js": "sha256-3hVo7rVzveq3QF1FJvygBX4O0q+zY6huoY+gpMZzD04=",
   "app/app.css": "sha256-FN9XrFD07Zavfs7Ad16puk1d0y0laMGqpm8n0UkkjAA=",
   "app/fonts/OFL-Jost.txt": "sha256-GvNDik1fDtK9vFdRpaZ+v21TczQWEYS3+7aFA+8OoMU=",
   "app/fonts/OFL-Playfair-Display.txt": "sha256-VmvoFPjpbpPfoWEBMxVX62tUZ+ngP2J8CRD+k8oSMA4=",
@@ -16,10 +16,11 @@ const FILES = {
   "app/icons/maskable-512.png": "sha256-XLXhF2e5fTN8dnZCe1zXpsk1qwkjiYUZIIjWpAjkUHk=",
   "app/ort-wasm-simd-threaded.mjs": "sha256-MN2FHZwAYilAUA9x3dL/iCDFy2UnCBYIAXW5WHBThag=",
   "app/ort.mjs": "sha256-5TOS6l8OZUrPGGbBZWSzQGYe1dI49pLDwr1AuUD5JKI=",
-  "app/platform.js": "sha256-RcNDpRcDkyR61vobXf0jhZYY6AeeLncZRPJaj2Z0Qtg=",
+  "app/platform.js": "sha256-OJAZ5t+lRb7sbQloSDLJI40zfQkQijFW0vx5KFUrvnY=",
   "board.js": "sha256-HT82xCgIhJ7GB8GEQWO2NvQbUI/5v+GHCGFzkfYqpbs=",
   "cart.js": "sha256-e/OubRj0EeYU9BRrPTQlD8dvLF+I0SxknnzPgjjuHRU=",
-  "closet/closet.json": "sha256-Jrl+uZrd1J3DnKCGC/6dsk7IiSlayBvnNIbDnTqNO78=",
+  "clients.js": "sha256-l4y1zyayDUnWk78qKtpqBc5TmeN/K02ieu3sLd4ulZU=",
+  "closet/closet.json": "sha256-O5/4dx/NYfQ/uhEmy9pcPQU5ZOABREcudZia4Br61Ks=",
   "closet/photos/0072c43ced49b9b8dea6ec9bfc8916cc.webp": "sha256-5Lx+qkCcToR46YKiIOAYH3QSps7tHWB0rM3SMfYQ9LE=",
   "closet/photos/00e742919f1b8e659d97c30bfe70270d.webp": "sha256-sAlyfhQY9sKhXYmgN7eN/KwatdjrVLFD8A7punX0DWQ=",
   "closet/photos/0326688b2138fa6e6b7f632a4b568cca.webp": "sha256-cMOPj6zY7VepvUWgMG2Alu3zqE3e3OwM/mVJt9F6rMw=",
@@ -103,7 +104,7 @@ const FILES = {
   "closet/photos/f84c2037062e6a315146fa9c33322a4b.webp": "sha256-kYHbHlHIs/T4wLs8z+326hoq8qw+ZsWf60yyXE+H2RE=",
   "closet/photos/f9de1a477b86c5c051924ec87510d4df.webp": "sha256-MG48bl3z1VhRS1djrM88hlJH6T+4ub2/FwpfnP1S5mo=",
   "cutout.onnx": "sha256-MJyEaSWN2nQnk9zg6+qObdOTF0+Jk0cz7MixTHb03dg=",
-  "index.html": "sha256-m6/MfhYpEr2HhYqgc9nGoifhioV4KQ+h2mx9R0O6JoY=",
+  "index.html": "sha256-bFm3YkqR26iV4wzIsHFiw0ryLTRV+QJACdpqperYPc8=",
   "invoice.js": "sha256-Bw/wJ3MBIVxiwj0OldK5MLWpSySB/5SCMPZLx9ysH+E=",
   "link.js": "sha256-+YjVZJvS1GclhIPItPYErwIqCVgSuUKjc763HZnR0iw=",
   "lookbook.js": "sha256-EbP5PcuJHlkXjApUrdtHFxwoFp3U6NQ9YztNKsRYTaU=",
@@ -115,7 +116,7 @@ const FILES = {
   "vision.js": "sha256-9jimoOD1h/HXAPtib81d9ctsi5BbPbrnX8a8Hdt8Nak="
 };
 const PREFIX = 'wardrobe-studio-app-',
-  CACHE = PREFIX + '1.14.1-d28a376733',
+  CACHE = PREFIX + '2.0.0-113ce1e720',
   full = path => new URL(path, self.registration.scope).href,
   LIST = full('__files');
 
@@ -127,7 +128,7 @@ self.addEventListener('install', e => e.waitUntil((async () => {
   try {
     await Promise.all(Object.entries(FILES).map(async ([path, integrity]) => {
       for (const [c, list] of old) if (list[path] === integrity) { const r = await c.match(full(path)); if (r) return cache.put(full(path), r); }
-      const r = await fetch(full(path) + '?v=1.14.1-d28a376733', { cache: 'reload', integrity });
+      const r = await fetch(full(path) + '?v=2.0.0-113ce1e720', { cache: 'reload', integrity });
       if (!r.ok) throw new Error(path);
       await cache.put(full(path), r);
     }));

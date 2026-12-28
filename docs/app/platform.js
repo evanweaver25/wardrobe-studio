@@ -6,7 +6,7 @@
   if (window.claude?.use) return;
   const $ = id => document.getElementById(id);
   const COLS = ['items', 'subs', 'wardrobes', 'looks', 'cart', 'trips', 'settings'];
-  const VERSION = '1.14.1';
+  const VERSION = '2.0.0';
   const clone = v => JSON.parse(JSON.stringify(v));
 
   /* ---------- IndexedDB ---------- */
@@ -65,7 +65,23 @@
       s.put(c.rev, 'rev');
     });
   }
-  const sharedReady = applyShared().catch(e => console.error(e));
+  /* ---------- 2.0: one document per client ----------
+     The old client wardrobes and loose packing lists are turned into clients once. The copy of the shared closet kept for
+     comparing is turned the same way, so nothing looks changed that was not. */
+  const reshaper = import('../clients.js');
+  async function reshape() {
+    const m = await reshaper, d = {}; for (const c of ['wardrobes', 'looks', 'trips', 'cart']) d[c] = await all(c);
+    const base = { wardrobes: [], looks: [] }, kept = (await all('shared')).filter(([k]) => /^(wardrobes|looks)\//.test(k));
+    for (const [k, v] of kept) { const [c, id] = k.split('/'); base[c].push([id, v]); }
+    if (!m.isOld(d) && !m.isOld(base)) return;
+    try { localStorage.beforeClients ||= JSON.stringify(d); } catch {}      // the old documents, in case they are ever needed
+    const next = m.toClients(d), nextBase = kept.length ? m.toClients(base) : base;
+    await tx(['wardrobes', 'looks', 'trips', 'cart', 'shared'], 'readwrite', t => {
+      for (const c of ['wardrobes', 'looks', 'trips', 'cart']) { const s = t.objectStore(c); s.clear(); for (const [id, v] of next[c]) s.put(v, id); }
+      const s = t.objectStore('shared'); for (const [k] of kept) s.delete(k); for (const c of ['wardrobes', 'looks']) for (const [id, v] of nextBase[c]) s.put(v, c + '/' + id);
+    });
+  }
+  const sharedReady = reshape().then(() => applyShared()).catch(e => console.error(e));
   const newId = () => crypto.randomUUID().replace(/-/g, '');
   const assets = {
     async upload(blob) {
@@ -147,6 +163,8 @@
       const b = JSON.parse(await f.text()); if (b.app != 'wardrobe-studio' || b.version != 1) throw Error('format');
       const photos = Object.entries(b.photos || {}).map(([id, s]) => [id, fromData(s)]);
       const rows = COLS.map(c => [c, (b.data?.[c] || []).filter(r => typeof r[0] == 'string' && r[1] && typeof r[1] == 'object')]);
+      const m = await reshaper, got = Object.fromEntries(rows);
+      if (m.isOld(got)) { const had = got.wardrobes.some(([id]) => id == m.ME) || !(await all('wardrobes')).some(([id]) => id == m.ME), now = m.toClients(got); if (!had) now.wardrobes = now.wardrobes.filter(([id]) => id != m.ME); for (const r of rows) if (now[r[0]]) r[1] = now[r[0]]; }
       await tx([...COLS, 'photos'], 'readwrite', t => {       // all of it lands, or none of it
         for (const [id, p] of photos) t.objectStore('photos').put(p, id);
         for (const [c, l] of rows) for (const [id, d] of l) t.objectStore(c).put(d, id);
@@ -154,7 +172,7 @@
       for (const [id, p] of photos) show(id, p);
       for (const c of COLS) await changed(c);
       const n = Object.fromEntries(rows.map(([c, l]) => [c, l.length]));
-      say(`Restored ${count(n.items, 'piece')}, ${count(n.subs, 'sub wardrobe')}, ${count(n.wardrobes, 'client wardrobe')} and ${count(n.looks, 'look')}.`); scrollTo(0, 0);
+      say(`Restored ${count(n.items, 'piece')}, ${count(n.subs, 'collection')}, ${count(rows.find(([c]) => c == 'wardrobes')[1].filter(([, w]) => !w.self).length, 'client')} and ${count(n.looks, 'look')}.`); scrollTo(0, 0);
       navigator.storage?.persist?.();
     } catch (e) { console.error(e); say(/format|JSON|photo/.test(e.message + e.name) || e instanceof SyntaxError ? 'That file is not a Wardrobe studio backup. Nothing was changed.' : 'The backup could not be restored. Nothing was changed. Check that this device has free space.'); }
   };

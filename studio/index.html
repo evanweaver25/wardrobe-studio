@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Wardrobe studio</title>
-<meta name="claude:search" content="A stylist's wardrobe studio with The High Profile branding. Photograph clothing, have the background removed on the device, keep a master wardrobe, filter it into sub wardrobes such as winter or beach or by tags for dressiness, weather and material, see it as a grid or as rows that scroll sideways, sort pieces into client wardrobes, lay out outfit boards on white, export a client lookbook PDF, and gather pieces in a cart that opens each store with the right sizes filled in. Navy, stone and white with serif headings. Also known as a virtual closet, digital wardrobe, capsule planner or outfit maker.">
+<meta name="claude:search" content="A stylist's wardrobe studio with The High Profile branding. Photograph clothing, have the background removed on the device, keep a master wardrobe, filter it into collections such as winter or beach or by tags for dressiness, weather and material, see it as a grid or as rows that scroll sideways, keep each client's pieces, looks and packing lists together, lay out outfit boards on white, export a client lookbook PDF, and gather pieces in a cart that opens each store with the right sizes filled in. Navy, stone and white with serif headings. Also known as a virtual closet, digital wardrobe, capsule planner or outfit maker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Playfair+Display:ital@0;1&display=swap">
 <style>
@@ -25,13 +25,12 @@ header{border-bottom:1px solid var(--line)}header .wrap{display:flex;align-items
 nav{display:flex;gap:4px;margin-left:auto}nav button{border:0;border-radius:0;padding:0 14px;color:var(--grey);font-weight:400}nav button[aria-current=page]{color:var(--navy);box-shadow:inset 0 -2px var(--navy)}nav svg{display:none}
 @media(max-width:700px){header .wrap{justify-content:center;min-height:54px}
 nav{position:fixed;inset:auto 0 0;z-index:5;background:#fff;border-top:1px solid var(--line);margin:0;padding:4px 4px max(6px,env(safe-area-inset-bottom));display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min-content,1fr)}
-nav button{font-size:12px;padding:4px 0;display:grid;justify-items:center;gap:1px;min-height:54px}nav button[aria-current=page]{box-shadow:none;font-weight:500}nav svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}}
+nav button{font-size:13px;padding:4px 0;display:grid;justify-items:center;gap:1px;min-height:54px}nav button[aria-current=page]{box-shadow:none;font-weight:500}nav svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}}
 </style>
 <header><div class="wrap"><div class="mark">The High Profile</div>
 <nav aria-label="Main">
 <button data-tab="wardrobe"><svg viewBox="0 0 24 24"><path d="M12 9V7.5a2.2 2.2 0 1 0-2.2-2.2M12 9 3 16.2c-.9.8-.5 1.8.6 1.8h16.8c1.1 0 1.5-1 .6-1.8Z"/></svg>Wardrobe</button>
 <button data-tab="looks"><svg viewBox="0 0 24 24"><path d="M4 3h16v18H4zM8 7h4v5H8zM15 8v9M8 16h3"/></svg>Looks</button>
-<button data-tab="packing"><svg viewBox="0 0 24 24"><path d="M4 8h16v12H4zM9 8V5h6v3M9 8v12M15 8v12"/></svg>Packing</button>
 <button data-tab="clients"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-4 3.4-6 7-6s6.4 2 7 6"/></svg>Clients</button>
 <button data-tab="cart"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span>Cart <i id="cn" hidden></i></span></button>
 <button id="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</button></nav></div></header>
@@ -72,7 +71,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 </style>
 <main>
 <section class="wrap" id="p-load"><p class="q" role="status" id="load">Opening the wardrobe…</p></section>
-<section id="p-wardrobe" hidden></section><section id="p-looks" class="wrap" hidden></section><section id="p-packing" class="wrap" hidden></section><section id="p-clients" hidden></section><section id="p-cart" class="wrap" hidden></section>
+<section id="p-wardrobe" hidden></section><section id="p-looks" class="wrap" hidden></section><section id="p-clients" hidden></section><section id="p-cart" class="wrap" hidden></section>
 </main>
 <div id="act" hidden></div><p id="msg" role="alert" hidden></p>
 <input id="file" type="file" accept="image/*" multiple hidden>
@@ -98,9 +97,9 @@ dialog{border:0;padding:0;background:var(--paper);color:var(--navy);width:min(94
 <div class="pair"><label>Type<select id="fType"></select></label><label>Color<select id="fColor"></select></label></div>
 <label>Brand<input id="fBrand" list="brands" autocomplete="off" placeholder="Optional"></label><datalist id="brands"></datalist>
 <div class="pair"><label>Price ($)<input id="fPrice" inputmode="decimal" autocomplete="off" placeholder="Optional"></label><label>Size<input id="fSize" autocomplete="off" placeholder="Optional"></label></div>
-<label id="pInL">Add to a client wardrobe<select id="fIn"></select></label>
+<label id="pInL">Add to a client<select id="fIn"></select></label>
 <details id="pTagD"><summary><span class="q sm">Tags</span><span id="pTagS"></span></summary><div id="pTagB"></div></details>
-<div id="pSubL" role="group" aria-label="Sub wardrobes" hidden><p class="q sm" style="margin-bottom:6px">Sub wardrobes</p><div class="chips" id="pSub"></div></div>
+<div id="pSubL" role="group" aria-label="Collections" hidden><p class="q sm" style="margin-bottom:6px">Collections</p><div class="chips" id="pSub"></div></div>
 <p class="q sm" id="pUse" hidden></p><a id="visit" class="sm" target="_blank" rel="noopener" hidden style="color:inherit">Open website</a>
 <button type="button" id="pCheck" hidden style="justify-self:start">Get store price</button>
 <button type="button" id="pCart" hidden style="justify-self:start">Add to cart</button>
@@ -108,26 +107,25 @@ dialog{border:0;padding:0;background:var(--paper);color:var(--navy);width:min(94
 <div class="foot"><button type="button" id="pCancel">Cancel</button><button class="go" id="pSave">Save piece</button></div>
 <button type="button" class="bare del" id="pDel" hidden>Delete from master wardrobe</button></div></form></dialog>
 
-<dialog id="dWard" class="nar" aria-labelledby="wT"><form id="wForm" class="pad" novalidate><h2 id="wT">New client wardrobe</h2>
-<label>Client<input id="wClient" list="clients" autocomplete="off" placeholder="Client name"></label><datalist id="clients"></datalist>
-<div class="pair"><label>Wardrobe name<input id="wName" autocomplete="off" placeholder="Fall capsule"></label><label>Category<select id="wCat"></select></label></div>
-<label>Package<select id="wTarget"></select></label>
+<dialog id="dWard" class="nar" aria-labelledby="wT"><form id="wForm" class="pad" novalidate><h2 id="wT">New client</h2>
+<label>Name<input id="wClient" autocomplete="off" placeholder="Client name"></label>
+<label id="wPackL">Package<select id="wTarget"></select></label>
 <label>Style brief<textarea id="wBrief" placeholder="Taste, lifestyle, colors to lean into or avoid"></textarea></label>
 <div class="tri"><label>Top size<input id="wTop" autocomplete="off"></label><label>Bottom size<input id="wBot" autocomplete="off"></label><label>Shoe size<input id="wShoe" autocomplete="off"></label></div>
-<label>Shopping budget ($)<input id="wBudget" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
+<label id="wBudL">Shopping budget ($)<input id="wBudget" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
 <p class="err" id="wErr" role="alert" hidden></p>
-<div class="foot"><button type="button" data-x>Cancel</button><button class="go">Save wardrobe</button></div>
-<button type="button" class="bare del" id="wDel" hidden>Delete this wardrobe</button></form></dialog>
+<div class="foot"><button type="button" data-x>Cancel</button><button class="go">Save</button></div>
+<button type="button" class="bare del" id="wDel" hidden>Delete this client</button></form></dialog>
 
 <style>.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}.pick button{display:grid;align-content:start;border:1px solid transparent;border-radius:0;padding:0;position:relative;white-space:normal;font-size:14px;font-weight:400;line-height:1.25}.pick button.on{border-color:var(--navy)}.pick .ph{aspect-ratio:1}</style>
 <dialog id="dTags" class="nar" aria-labelledby="tT"><div class="pad"><h2 id="tT">Filters</h2><p class="q sm" id="tSay" hidden></p><div id="tBox"></div>
 <div class="foot"><button type="button" id="tNo" data-x>Cancel</button><button type="button" id="tClear">Clear</button><button type="button" class="go" id="tGo">Show pieces</button></div></div></dialog>
 
-<dialog id="dSub" aria-labelledby="sT"><form id="sForm" class="pad" novalidate><h2 id="sT">New sub wardrobe</h2>
+<dialog id="dSub" aria-labelledby="sT"><form id="sForm" class="pad" novalidate><h2 id="sT">New collection</h2>
 <label>Name<input id="sName" autocomplete="off" maxlength="40" placeholder="Winter, Beach, Date night"></label>
 <div class="bar" style="margin:4px 0 0"><input id="sFind" type="search" placeholder="Search" aria-label="Search pieces"><select id="sType" aria-label="Type"></select></div><p class="q sm" id="sN" role="status"></p><div class="pick" id="sGrid"></div>
-<button type="button" class="bare del" id="sDel" hidden>Delete this sub wardrobe</button>
-<div class="foot"><p class="err" id="sErr" role="alert" hidden style="flex:1 0 100%"></p><button type="button" data-x>Cancel</button><button class="go">Save wardrobe</button></div></form></dialog>
+<button type="button" class="bare del" id="sDel" hidden>Delete this collection</button>
+<div class="foot"><p class="err" id="sErr" role="alert" hidden style="flex:1 0 100%"></p><button type="button" data-x>Cancel</button><button class="go" id="sSave">Save collection</button></div></form></dialog>
 
 <dialog id="dPick" aria-labelledby="kT"><div class="pad"><h2 id="kT">Add pieces</h2><div class="bar"><input id="kFind" type="search" placeholder="Search" aria-label="Search pieces"><select id="kType" aria-label="Type"></select></div><div class="pick" id="kGrid"></div>
 <div class="foot"><button type="button" data-x>Cancel</button><button type="button" class="go" id="kGo">Add</button></div></div></dialog>
@@ -142,11 +140,14 @@ dialog{border:0;padding:0;background:var(--paper);color:var(--navy);width:min(94
 .fill,.x{border:0;border-radius:0;padding:0}.fill{display:flex;gap:12px;align-items:center;min-height:68px;text-align:left;white-space:normal;font-weight:400;line-height:1.3;overflow-wrap:anywhere}
 .th{flex:0 0 52px;height:58px;position:relative;background:var(--stone);display:grid;place-items:center}.th img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain}.th.none{background:none;border:1px dashed var(--grey);color:var(--grey);font-size:22px}
 .panes{display:flex;border-bottom:1px solid var(--line);margin-bottom:18px;max-width:640px}.panes button{flex:1;border:0;border-radius:0;color:var(--grey)}.panes button span{font-weight:400}.panes [aria-pressed=true]{color:var(--navy);box-shadow:inset 0 -2px var(--navy)}
+@media(max-width:560px){.facts{grid-template-columns:1fr 1fr}.facts>div{padding:10px 12px}.facts>div:only-child,.facts .pal{grid-column:1/-1}.facts strong{font-size:20px}.facts .pal{display:flex;gap:12px;align-items:center}.facts .dots{padding:0}.facts .dots i{width:20px;height:20px}}
+.gh{grid-column:1/-1;margin:6px 0 -2px;font-size:19px}.goal{max-width:420px;margin-bottom:20px}
 .own{display:block}.x{font-size:24px;color:var(--grey)}
 #gGrid{min-height:200px;align-content:start}.pad .step{display:flex;gap:10px;align-items:center}
 </style>
 <dialog id="dTrip" class="nar" aria-labelledby="rT"><form id="rForm" class="pad" novalidate><h2 id="rT">New packing list</h2>
 <label>Name<input id="rName" autocomplete="off" maxlength="40" placeholder="Miami weekend"></label>
+<label id="rWhoL" hidden>Client<select id="rWho"></select></label>
 <p class="err" id="rErr" role="alert" hidden></p>
 <div class="foot"><button type="button" data-x>Cancel</button><button class="go">Save list</button></div>
 <button type="button" class="bare" id="rClear" hidden style="justify-self:start">Untick everything</button>
@@ -171,10 +172,11 @@ dialog{border:0;padding:0;background:var(--paper);color:var(--navy);width:min(94
 <div class="tools" id="bTools"><button id="bSug">Suggest pieces</button><button id="bMix">New layout</button><button id="bUndo">Undo</button></div>
 <div class="tools" id="bSel" hidden><button id="bLess" aria-label="Make smaller">Smaller</button><button id="bMore" aria-label="Make bigger">Bigger</button><button id="bBack">Send back</button><button id="bSwap">Swap</button><button id="bOut">Remove</button></div></div>
 <div class="pad"><h2 id="lT">New look</h2><p class="sm q" id="bInfo"></p>
-<div class="bar" style="margin:0"><select id="bSub" aria-label="Sub wardrobe"></select><select id="bType" aria-label="Type of piece"></select></div><div class="strip" id="bStrip"></div>
+<div class="bar" style="margin:0"><select id="bSub" aria-label="Collection"></select><select id="bType" aria-label="Type of piece"></select></div><div class="strip" id="bStrip"></div>
 <div class="pair"><label>Look name<input id="lName" autocomplete="off" placeholder="Gallery opening"></label><label>Occasion<input id="lOcc" list="occ" autocomplete="off" placeholder="Optional"></label></div>
 <datalist id="occ"><option>First date<option>Dinner<option>Work<option>Weekend<option>Travel<option>Photoshoot<option>Event<option>Outdoors</datalist>
-<div class="pair"><label>Client wardrobe<select id="lWard"></select></label><label>Status<select id="lStat"></select></label></div>
+<div class="pair"><label>Client<select id="lWard"></select></label><label id="lProjL">Project<select id="lProj"></select></label></div>
+<label>Status<select id="lStat"></select></label>
 <label>Styling note<textarea id="lNote" placeholder="How to wear it: cuffs, layers, what to leave unbuttoned"></textarea></label>
 <p class="err" id="lErr" role="alert" hidden></p>
 <div class="foot"><button data-x>Cancel</button><button class="go" id="lSave">Save look</button></div>

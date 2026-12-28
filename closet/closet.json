@@ -1,5 +1,5 @@
 {
- "rev": "c3898c2404e7",
+ "rev": "2256ba3ef96e",
  "data": {
   "items": [
    [
@@ -3423,14 +3423,92 @@
   ],
   "wardrobes": [
    [
+    "my3ml9540dt8a",
+    {
+     "client": "",
+     "brief": "",
+     "budget": null,
+     "target": 10,
+     "sizes": {
+      "top": "",
+      "bottom": "",
+      "shoe": ""
+     },
+     "pieces": [
+      {
+       "id": "add02oxford",
+       "s": "To buy"
+      },
+      {
+       "id": "add01sportcoat",
+       "s": "To buy"
+      },
+      {
+       "id": "b3-raven",
+       "s": "To buy"
+      },
+      {
+       "id": "b3-koio",
+       "s": "To buy"
+      },
+      {
+       "id": "add06belt",
+       "s": "To buy"
+      },
+      {
+       "id": "b3-faherty",
+       "s": "To buy"
+      },
+      {
+       "id": "b3-mott",
+       "s": "To buy"
+      },
+      {
+       "id": "b3-flame",
+       "s": "To buy"
+      },
+      {
+       "id": "add04tee",
+       "s": "To buy"
+      },
+      {
+       "id": "add03sweater",
+       "s": "To buy"
+      }
+     ],
+     "projects": [
+      {
+       "id": "my3ml9540dt8a",
+       "name": "NYC shoot",
+       "pieces": [
+        "add02oxford",
+        "add01sportcoat",
+        "b3-raven",
+        "b3-koio",
+        "add06belt",
+        "b3-faherty",
+        "b3-mott",
+        "b3-flame",
+        "add04tee",
+        "add03sweater"
+       ]
+      }
+     ],
+     "added": 1798241551240
+    }
+   ],
+   [
     "ex-andrew",
     {
-     "added": 1798242600000,
+     "client": "Andrew (example)",
      "brief": "Easygoing and approachable. Owns good denim and white sneakers, needs everything around them. Leans blue, cream and olive. Avoid logos and anything stiff.",
      "budget": 3000,
-     "category": "Capsule",
-     "client": "Andrew (example)",
-     "name": "First date capsule",
+     "target": 10,
+     "sizes": {
+      "top": "M",
+      "bottom": "32x32",
+      "shoe": "10.5"
+     },
      "pieces": [
       {
        "id": "cat-field",
@@ -3557,23 +3635,60 @@
        "s": "To buy"
       }
      ],
-     "sizes": {
-      "bottom": "32x32",
-      "shoe": "10.5",
-      "top": "M"
-     },
-     "target": 10
+     "projects": [
+      {
+       "id": "ex-andrew",
+       "name": "First date capsule",
+       "pieces": [
+        "cat-field",
+        "add02oxford",
+        "add04tee",
+        "add03sweater",
+        "b3-mott",
+        "cat-chino",
+        "b3-koio",
+        "add05loafer",
+        "cat-chelsea",
+        "add06belt",
+        "cat-beanie",
+        "cat-scarf",
+        "b3-tctee",
+        "b3-mlover",
+        "b3-mlbeanie",
+        "b3-snyder",
+        "b3-miansai",
+        "b3-alexmill",
+        "b3-keystone",
+        "b3-filson",
+        "b3-monos",
+        "b3-goorin",
+        "c4-pleatshort",
+        "c4-sperry",
+        "b3-raen",
+        "cat-canvasbag",
+        "c4-rainslong",
+        "c4-darnsock",
+        "c5-peacoat",
+        "c5-puffer",
+        "c4-bootsock"
+       ]
+      }
+     ],
+     "added": 1798242600000
     }
    ],
    [
     "ex-marcus",
     {
-     "added": 1798242600001,
+     "client": "Marcus (example)",
      "brief": "Polished without a tie. Out most evenings and away two weekends a month. Leans navy, charcoal and forest green, with brown leather.",
      "budget": 4500,
-     "category": "Evening",
-     "client": "Marcus (example)",
-     "name": "Evenings and travel",
+     "target": 20,
+     "sizes": {
+      "top": "S",
+      "bottom": "30x32",
+      "shoe": "9"
+     },
      "pieces": [
       {
        "id": "add01sportcoat",
@@ -3720,71 +3835,69 @@
        "s": "To buy"
       }
      ],
-     "sizes": {
-      "bottom": "30x32",
-      "shoe": "9",
-      "top": "S"
-     },
-     "target": 20
+     "projects": [
+      {
+       "id": "ex-marcus",
+       "name": "Evenings and travel",
+       "pieces": [
+        "add01sportcoat",
+        "cat-longhaul",
+        "add04tee",
+        "cat-crater",
+        "cat-flannel",
+        "cat-charcoal",
+        "cat-navytrouser",
+        "cat-chino",
+        "cat-penny",
+        "cat-captoe",
+        "cat-chelsea",
+        "add06belt",
+        "cat-cuff",
+        "cat-anejo",
+        "b3-raven",
+        "b3-paros",
+        "b3-snyder",
+        "b3-raen",
+        "b3-topo",
+        "add02oxford",
+        "b3-timex",
+        "b3-flame",
+        "b3-keystone",
+        "b3-aer",
+        "b3-ebbets",
+        "b3-alexmill",
+        "c4-tuxjacket",
+        "c4-tuxshirt",
+        "c4-tuxtrouser",
+        "c4-bowtie",
+        "c4-gabjacket",
+        "c4-gabtrouser",
+        "c4-grenadine",
+        "c4-marlin",
+        "c5-topcoat",
+        "cat-scarf"
+       ]
+      }
+     ],
+     "added": 1798242600001
     }
    ],
    [
-    "my3ml9540dt8a",
+    "self",
     {
-     "added": 1798241551240,
+     "client": "Me",
      "brief": "",
      "budget": null,
-     "category": "Capsule",
-     "client": "",
-     "name": "NYC shoot",
-     "pieces": [
-      {
-       "id": "add02oxford",
-       "s": "To buy"
-      },
-      {
-       "id": "add01sportcoat",
-       "s": "To buy"
-      },
-      {
-       "id": "b3-raven",
-       "s": "To buy"
-      },
-      {
-       "id": "b3-koio",
-       "s": "To buy"
-      },
-      {
-       "id": "add06belt",
-       "s": "To buy"
-      },
-      {
-       "id": "b3-faherty",
-       "s": "To buy"
-      },
-      {
-       "id": "b3-mott",
-       "s": "To buy"
-      },
-      {
-       "id": "b3-flame",
-       "s": "To buy"
-      },
-      {
-       "id": "add04tee",
-       "s": "To buy"
-      },
-      {
-       "id": "add03sweater",
-       "s": "To buy"
-      }
-     ],
+     "target": 0,
      "sizes": {
       "top": "",
       "bottom": "",
       "shoe": ""
      },
-     "target": 10
+     "pieces": [],
+     "projects": [],
+     "self": true,
+     "added": 0
     }
    ]
   ],
@@ -3827,7 +3940,8 @@
       }
      ],
      "status": "Approved",
-     "wardrobe": "ex-andrew"
+     "wardrobe": "ex-andrew",
+     "project": "ex-andrew"
     }
    ],
    [
@@ -3875,7 +3989,8 @@
       }
      ],
      "status": "Sent to client",
-     "wardrobe": "ex-andrew"
+     "wardrobe": "ex-andrew",
+     "project": "ex-andrew"
     }
    ],
    [
@@ -3916,7 +4031,8 @@
       }
      ],
      "status": "Draft",
-     "wardrobe": "ex-andrew"
+     "wardrobe": "ex-andrew",
+     "project": "ex-andrew"
     }
    ],
    [
@@ -3964,7 +4080,8 @@
       }
      ],
      "status": "Sent to client",
-     "wardrobe": "ex-andrew"
+     "wardrobe": "ex-andrew",
+     "project": "ex-andrew"
     }
    ],
    [
@@ -4005,7 +4122,8 @@
       }
      ],
      "status": "Approved",
-     "wardrobe": "ex-andrew"
+     "wardrobe": "ex-andrew",
+     "project": "ex-andrew"
     }
    ],
    [
@@ -4060,7 +4178,8 @@
       }
      ],
      "status": "Draft",
-     "wardrobe": "ex-andrew"
+     "wardrobe": "ex-andrew",
+     "project": "ex-andrew"
     }
    ],
    [
@@ -4108,7 +4227,8 @@
       }
      ],
      "status": "Approved",
-     "wardrobe": "ex-marcus"
+     "wardrobe": "ex-marcus",
+     "project": "ex-marcus"
     }
    ],
    [
@@ -4149,7 +4269,8 @@
       }
      ],
      "status": "Sent to client",
-     "wardrobe": "ex-marcus"
+     "wardrobe": "ex-marcus",
+     "project": "ex-marcus"
     }
    ],
    [
@@ -4197,7 +4318,8 @@
       }
      ],
      "status": "Draft",
-     "wardrobe": "ex-marcus"
+     "wardrobe": "ex-marcus",
+     "project": "ex-marcus"
     }
    ],
    [
@@ -4238,7 +4360,8 @@
       }
      ],
      "status": "Sent to client",
-     "wardrobe": "ex-marcus"
+     "wardrobe": "ex-marcus",
+     "project": "ex-marcus"
     }
    ],
    [
@@ -4293,7 +4416,8 @@
       }
      ],
      "status": "Approved",
-     "wardrobe": "ex-marcus"
+     "wardrobe": "ex-marcus",
+     "project": "ex-marcus"
     }
    ],
    [
@@ -4341,7 +4465,8 @@
       }
      ],
      "status": "Needs changes",
-     "wardrobe": "ex-marcus"
+     "wardrobe": "ex-marcus",
+     "project": "ex-marcus"
     }
    ],
    [
@@ -4389,7 +4514,8 @@
       }
      ],
      "status": "Draft",
-     "wardrobe": "my3ml9540dt8a"
+     "wardrobe": "my3ml9540dt8a",
+     "project": "my3ml9540dt8a"
     }
    ],
    [
@@ -4430,7 +4556,8 @@
       }
      ],
      "status": "Draft",
-     "wardrobe": "my3ml9540dt8a"
+     "wardrobe": "my3ml9540dt8a",
+     "project": "my3ml9540dt8a"
     }
    ],
    [
@@ -4471,7 +4598,8 @@
       }
      ],
      "status": "Draft",
-     "wardrobe": "my3ml9540dt8a"
+     "wardrobe": "my3ml9540dt8a",
+     "project": "my3ml9540dt8a"
     }
    ],
    [
@@ -4519,7 +4647,8 @@
        "w": 34.25,
        "r": 0
       }
-     ]
+     ],
+     "project": "ex-marcus"
     }
    ],
    [
@@ -4574,7 +4703,8 @@
        "w": 27.2,
        "r": 0
       }
-     ]
+     ],
+     "project": "ex-marcus"
     }
    ],
    [
@@ -4622,7 +4752,8 @@
        "w": 41.52,
        "r": 0
       }
-     ]
+     ],
+     "project": "ex-andrew"
     }
    ],
    [
@@ -4670,7 +4801,8 @@
        "w": 26.65,
        "r": 0
       }
-     ]
+     ],
+     "project": "ex-andrew"
     }
    ],
    [
@@ -4718,7 +4850,8 @@
        "w": 31.32,
        "r": 0
       }
-     ]
+     ],
+     "project": "ex-marcus"
     }
    ],
    [
@@ -4766,7 +4899,8 @@
        "w": 34.25,
        "r": 0
       }
-     ]
+     ],
+     "project": "ex-andrew"
     }
    ],
    [
@@ -4821,7 +4955,83 @@
        "w": 24.37,
        "r": 0
       }
-     ]
+     ],
+     "project": "ex-andrew"
+    }
+   ]
+  ],
+  "trips": [
+   [
+    "ex-trip-miami",
+    {
+     "name": "Miami weekend",
+     "client": "ex-marcus",
+     "rows": [
+      {
+       "id": "ex-r0",
+       "label": "Tops",
+       "name": "Beach tee",
+       "piece": "c6-tc-white",
+       "packed": true
+      },
+      {
+       "id": "ex-r1",
+       "label": "Tops",
+       "name": "Dinner shirt",
+       "piece": "add02oxford",
+       "packed": true
+      },
+      {
+       "id": "ex-r2",
+       "label": "Tops",
+       "name": "",
+       "piece": "",
+       "packed": false
+      },
+      {
+       "id": "ex-r3",
+       "label": "Bottoms",
+       "name": "",
+       "piece": "c4-beachshort",
+       "packed": true
+      },
+      {
+       "id": "ex-r4",
+       "label": "Bottoms",
+       "name": "Dinner pants",
+       "piece": "c4-linenpant",
+       "packed": false
+      },
+      {
+       "id": "ex-r5",
+       "label": "Shoes",
+       "name": "",
+       "piece": "c4-sperry",
+       "packed": false
+      },
+      {
+       "id": "ex-r6",
+       "label": "Bags",
+       "name": "",
+       "piece": "cat-canvasbag",
+       "packed": false
+      },
+      {
+       "id": "ex-r7",
+       "label": "Hats",
+       "name": "",
+       "piece": "",
+       "packed": false
+      },
+      {
+       "id": "ex-r8",
+       "label": "Accessories",
+       "name": "",
+       "piece": "b3-raen",
+       "packed": true
+      }
+     ],
+     "added": 1798429800000
     }
    ]
   ]

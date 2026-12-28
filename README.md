@@ -1,6 +1,6 @@
 # Wardrobe studio
 
-A wardrobe app for stylists, with The High Profile branding. Photograph a piece, the background comes off on the device, then sort the master wardrobe into sub wardrobes such as Winter or Beach, build client wardrobes, browse it as a grid or in side-scrolling rows, lay out looks, export a lookbook PDF, plan packing lists and fill store carts.
+A wardrobe app for stylists, with The High Profile branding. Photograph a piece, the background comes off on the device, then sort the master wardrobe into collections such as Winter or Beach, keep each client's pieces, looks and packing lists on one page, browse it as a grid or in side-scrolling rows, lay out looks, export a lookbook PDF, and fill store carts.
 
 There is no account, server or paid AI. It is a static site that installs to a phone's home screen and works offline.
 
@@ -34,7 +34,7 @@ Then open http://localhost:8000. Installing and offline use need `https` or `loc
 
 ## The shared closet
 
-`closet/` holds the pieces, photos, sub wardrobes and looks that everyone with the link sees. To change it, open **Settings** in the app and tap **Back up**, then:
+`closet/` holds the pieces, photos, collections, example clients and looks that everyone with the link sees. To change it, open **Settings** in the app and tap **Back up**, then:
 
 ```sh
 node share.mjs "Wardrobe backup.json" && node build.mjs 1.2.1   # then commit and push
@@ -43,6 +43,10 @@ node share.mjs "Wardrobe backup.json" && node build.mjs 1.2.1   # then commit an
 This repo is public, so `share.mjs` removes the name, sizes, budget and brief of every client not marked "(example)", and never includes the cart, invoice details or addresses.
 
 Changes made in the app stay on that device. When a new version brings a new shared closet, anything the device has not changed is updated and its own changes are kept. **Reset to shared closet** drops them.
+
+## Clients
+
+Everything made for someone lives in one `wardrobes` document per client: sizes, budget, brief, pieces and `projects`, which are named groups of those pieces. Looks and packing lists point at the client. `self` is **Me**, for the stylist's own looks and trips. `clients.js` turns data from before 2.0, when a client could have several wardrobes, into this shape, on the device and in old backups.
 
 ## Color groups
 

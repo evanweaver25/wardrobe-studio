@@ -5,13 +5,13 @@
 (() => {
   if (window.claude?.use) return;
   const $ = id => document.getElementById(id);
-  const COLS = ['items', 'subs', 'wardrobes', 'looks', 'cart', 'settings'];
-  const VERSION = '1.9.0';
+  const COLS = ['items', 'subs', 'wardrobes', 'looks', 'cart', 'trips', 'settings'];
+  const VERSION = '1.10.0';
   const clone = v => JSON.parse(JSON.stringify(v));
 
   /* ---------- IndexedDB ---------- */
   const opened = new Promise((ok, no) => {
-    const r = indexedDB.open('wardrobe-studio', 4);
+    const r = indexedDB.open('wardrobe-studio', 5);
     r.onupgradeneeded = () => { for (const s of [...COLS, 'photos', 'shared']) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s); };
     r.onsuccess = () => { r.result.onversionchange = () => r.result.close(); ok(r.result); }; r.onerror = () => no(r.error);
   });
@@ -162,7 +162,7 @@
   $('bkReset').onclick = async () => {
     const b = $('bkReset'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to drop your changes'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Reset to shared closet'; }, 5000); return; }
     try {
-      await tx(['items', 'subs', 'wardrobes', 'looks', 'cart', 'photos', 'shared'], 'readwrite', t => ['items', 'subs', 'wardrobes', 'looks', 'cart', 'photos', 'shared'].forEach(s => t.objectStore(s).clear()));
+      await tx(['items', 'subs', 'wardrobes', 'looks', 'cart', 'trips', 'photos', 'shared'], 'readwrite', t => ['items', 'subs', 'wardrobes', 'looks', 'cart', 'trips', 'photos', 'shared'].forEach(s => t.objectStore(s).clear()));
       await applyShared(true); location.reload();
     } catch (e) { console.error(e); say('The reset did not finish. Try again.'); }
   };

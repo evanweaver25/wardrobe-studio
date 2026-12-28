@@ -16,10 +16,10 @@ const FILES = {
   "app/icons/maskable-512.png": "sha256-XLXhF2e5fTN8dnZCe1zXpsk1qwkjiYUZIIjWpAjkUHk=",
   "app/ort-wasm-simd-threaded.mjs": "sha256-MN2FHZwAYilAUA9x3dL/iCDFy2UnCBYIAXW5WHBThag=",
   "app/ort.mjs": "sha256-5TOS6l8OZUrPGGbBZWSzQGYe1dI49pLDwr1AuUD5JKI=",
-  "app/platform.js": "sha256-Sonwf9ls6pZ6LbS65k0Qs8x/RZHqFUUY6C/fhTAsXDA=",
+  "app/platform.js": "sha256-RcNDpRcDkyR61vobXf0jhZYY6AeeLncZRPJaj2Z0Qtg=",
   "board.js": "sha256-HT82xCgIhJ7GB8GEQWO2NvQbUI/5v+GHCGFzkfYqpbs=",
   "cart.js": "sha256-e/OubRj0EeYU9BRrPTQlD8dvLF+I0SxknnzPgjjuHRU=",
-  "closet/closet.json": "sha256-ONpYhg2HJthshVjuZO8W1eAA74NJSefCCoa0DIZM5lQ=",
+  "closet/closet.json": "sha256-Jrl+uZrd1J3DnKCGC/6dsk7IiSlayBvnNIbDnTqNO78=",
   "closet/photos/0072c43ced49b9b8dea6ec9bfc8916cc.webp": "sha256-5Lx+qkCcToR46YKiIOAYH3QSps7tHWB0rM3SMfYQ9LE=",
   "closet/photos/00e742919f1b8e659d97c30bfe70270d.webp": "sha256-sAlyfhQY9sKhXYmgN7eN/KwatdjrVLFD8A7punX0DWQ=",
   "closet/photos/0326688b2138fa6e6b7f632a4b568cca.webp": "sha256-cMOPj6zY7VepvUWgMG2Alu3zqE3e3OwM/mVJt9F6rMw=",
@@ -32,6 +32,7 @@ const FILES = {
   "closet/photos/0c9443da5f70d7e4e305ffe79a195185.webp": "sha256-KkRWut6nwUWTl+BpsGTpqS4UW0lkHRLMIZTEq3+qkR4=",
   "closet/photos/0d42991499594d8cd3c0165c01521365.webp": "sha256-HTHtSTmvJuLict16ssh/KLbQ5zYob1hfwLZEx/0ITpU=",
   "closet/photos/0de785abb6942dbd97ce2f4523c3ed08.webp": "sha256-SrtF/3N5y3IvCIYiFNbH/nzvmuShksBC1nzJfscWyy8=",
+  "closet/photos/0f35466a4b65d62c22a30dfbe74118c0.webp": "sha256-34L3WNT8xNc7Gb3nu2QkCoeuw7oEycyUXwcr1Y6G2Nc=",
   "closet/photos/10612fb3824c6d62dadf188517e152ce.webp": "sha256-sF6KUDoBmeHEGYfDZzQMiWShM9bhjfAMe/pvEwX6cqc=",
   "closet/photos/119b53e1977a16555577083de51d90a8.webp": "sha256-vVKR3/+DuCUEeiiLYtO1xIsJ39YlgFbHseAc6+jAbfk=",
   "closet/photos/12f60aef152d0a6cd781702fccd79e9b.webp": "sha256-Gw4oLKZLmRl3S1pC1XEJrEhRl9MnIQ2Z+lHiiYbz1O0=",
@@ -45,6 +46,7 @@ const FILES = {
   "closet/photos/209b3166aed958f5de38854029e4a08d.webp": "sha256-tBZ8cw25lNtemyM3DVzVryhKWYo5PAzu9zzNClGrM+E=",
   "closet/photos/3b48eed992c11a27b709eab9c44191e9.webp": "sha256-4zTPNOyqqPTXSkD2OYR/NwI6RQ++bo+eQnu6fFrc7I8=",
   "closet/photos/3d32b3f7f32e572d8675cb506ac7c3bc.webp": "sha256-TUxAHA8CY1aRz0z9EpCU7ehHsgsC7IvqHhpOxnteI3o=",
+  "closet/photos/44dc98976429dd8b4c1800388d31d6d9.webp": "sha256-mHl3hSdOR5a3RUE3sxIM7e+hzef0O4J6A9MEP0lqnW0=",
   "closet/photos/46c5a47a742943e5b502ea33baebe35e.webp": "sha256-z6I0DQt/ql9WexneM+WLuXmvwR7u9tF4ymmaRBzLW8E=",
   "closet/photos/4ac51b0af0c1abbc36b342af9e1277e5.webp": "sha256-onD5BajeWF+3hhjBXia7BS4VIjZ2BmHy9C0RQB65VAI=",
   "closet/photos/4c2c77cf5ab6a95e82d1d43e68f2909d.webp": "sha256-mrskCqy2U5HBAE+BuaHPsVqYvD+BO0WcqwcmS2rKBjo=",
@@ -56,6 +58,7 @@ const FILES = {
   "closet/photos/5d39e24403e1a29f06f6a76ee30c1655.webp": "sha256-FkwOGpzYq3dn82l3oBlTwtI4inK6n/STkNXE5OssUrA=",
   "closet/photos/5ece36e212a165c7c9a77b1f06707877.webp": "sha256-3Mr/gGU2Vhj2Xs/rWpceJawbcpqprZUAVK/+6oFeQog=",
   "closet/photos/61cfa004132781f3ab76f09ccf6c8aaf.webp": "sha256-2fF3KUZgI/PM1B9FMPAT6q+J4YHfAPVAm8L08o7pE4M=",
+  "closet/photos/63fbe3f314d3ae1b5a9046dac6952d7d.webp": "sha256-90N9EnRzO7SG/423/CVbOgFBtcjBspBAS0qJCgueIm4=",
   "closet/photos/66a35ff3b6f2f49040d2b05e967ede1c.webp": "sha256-Z0B1iK7FlLq0PdFIvQqoQ1Fy0J/EaUyEs+BcPWgcA7E=",
   "closet/photos/6a4b3060d07b49ed1e1ccca1a8360eb1.webp": "sha256-zdmcxHSHL/Gd15gbzc2YHl+8ltDq34azI/oVDbLT4Qw=",
   "closet/photos/6a76453859d9a1308e4581756a4b8eb0.webp": "sha256-qAgE/0ucvdnsBIQkMfLxd59aE1lI0aKOIPLeCW4bP3M=",
@@ -63,7 +66,9 @@ const FILES = {
   "closet/photos/7b6f5672c3aa8294f144545b98751d6f.webp": "sha256-XD583CllXD3MqWyFx2fvADm35kZwNKShk90AgGaA690=",
   "closet/photos/81efef975b767f68569980660e2da4c3.webp": "sha256-NaWUHhse8Hupxge4ZxE0Q9UzvaxhAWGN5KjNEguW0dw=",
   "closet/photos/8aca410f44dccd032f07a80b7a27e5df.webp": "sha256-TSS1IQWMcHlPVuAF29rtsGnahYxpIhteOCzngyOKwp4=",
+  "closet/photos/8bf61d29f52f12d8b0f7f391cd8131c4.webp": "sha256-mhpYrIt2o3wkdJFSdhAYiIIp2LcwLVuDuPC09vM7SDQ=",
   "closet/photos/8dd5cfbd5d418f1d5068d404dd138d14.webp": "sha256-jX+tY6C3Gs09PXFRSQMUSXmiPJKK0E+4jr4AiWJ1BXI=",
+  "closet/photos/8ebf6e3cd8a26cd750a0624ec1a8841e.webp": "sha256-UeynkJQCCpv+rf/qdnz221eZ2l6b7mSyATBP93fZ9Rc=",
   "closet/photos/8ef6aaf3407525e76ff78b8f6ee26032.webp": "sha256-YZb6tZ1NADwYRxmnbxT0Ku5mNcJCOJQeBhfyOyIu90E=",
   "closet/photos/91c4e75bed850a77eff7c9b151a7910c.webp": "sha256-dYVnK48EBpg7fFdVhiOhLPRF/YUkBup9dMbPGf1BRr8=",
   "closet/photos/973ddf47b3c2ae328cc90640c459e6f4.webp": "sha256-glkmc68nnR80kIHsj2lVVApILNCCJLsilVlZjZfEmBo=",
@@ -86,6 +91,7 @@ const FILES = {
   "closet/photos/d614da9a3cff085b12925c15ab920414.webp": "sha256-ltH5kWF4cu9mnEsU/V0wyv5ffqyI7HU/O9UIez9+G5w=",
   "closet/photos/de8c941946ecddb32518dc4938e7c5e5.webp": "sha256-gjBrEmYUrLcAFYo84PS23+rIgoNa6gP5pJqXd5SrPWE=",
   "closet/photos/e500d036cbbc7920c61eeabb1aba7747.webp": "sha256-B7lu580EWCiUVoScOioWNnEKkhoSSfKSSluSkEbMnfs=",
+  "closet/photos/ebca2b5e78d626f5731073b7574fd1b6.webp": "sha256-m+s91032ohE+cAa7nP8xitSz/+X8xS1LVn0OSOUDNOM=",
   "closet/photos/ed28e973a666bf27d17c2fc4ddc89038.webp": "sha256-o3soRnsP4KgByyuJvzr5BGVGOZQFoVU1HnfzB5kj0Yk=",
   "closet/photos/f07bb5412e2612ef3d90ae0f50145a4b.webp": "sha256-MjwY1AUC09+/k1rM432qkA6jyNt5VamLJTBKvBtGT9U=",
   "closet/photos/f163fbab6bee1eba03629da4e95260fa.webp": "sha256-sDOj5v0O8H1yP49SG7Xc12i/1raktEEn/PS9NhTqW1o=",
@@ -94,6 +100,7 @@ const FILES = {
   "closet/photos/f43af41dd4d5b2d62e55d23a45844afd.webp": "sha256-TPMa+0iZFRpxQnptbyYHLZuj/daT65MvRtA9A3mXqG8=",
   "closet/photos/f6ee42cb5d4730d64bc395f8078fdae0.webp": "sha256-rLR3aJtrwkMqFS2gQ2UKhi2csIaOK9qTQdJfKOIytKU=",
   "closet/photos/f831c0f097882c6088c5eba392e4c43c.webp": "sha256-6eDf7jq2hj0Pap8C6OLtvXAVjvEwgwCb9RrKd+OIBeM=",
+  "closet/photos/f84c2037062e6a315146fa9c33322a4b.webp": "sha256-kYHbHlHIs/T4wLs8z+326hoq8qw+ZsWf60yyXE+H2RE=",
   "closet/photos/f9de1a477b86c5c051924ec87510d4df.webp": "sha256-MG48bl3z1VhRS1djrM88hlJH6T+4ub2/FwpfnP1S5mo=",
   "cutout.onnx": "sha256-MJyEaSWN2nQnk9zg6+qObdOTF0+Jk0cz7MixTHb03dg=",
   "index.html": "sha256-m6/MfhYpEr2HhYqgc9nGoifhioV4KQ+h2mx9R0O6JoY=",
@@ -108,7 +115,7 @@ const FILES = {
   "vision.js": "sha256-9jimoOD1h/HXAPtib81d9ctsi5BbPbrnX8a8Hdt8Nak="
 };
 const PREFIX = 'wardrobe-studio-app-',
-  CACHE = PREFIX + '1.14.0-ff725bf18b',
+  CACHE = PREFIX + '1.14.1-d28a376733',
   full = path => new URL(path, self.registration.scope).href,
   LIST = full('__files');
 
@@ -120,7 +127,7 @@ self.addEventListener('install', e => e.waitUntil((async () => {
   try {
     await Promise.all(Object.entries(FILES).map(async ([path, integrity]) => {
       for (const [c, list] of old) if (list[path] === integrity) { const r = await c.match(full(path)); if (r) return cache.put(full(path), r); }
-      const r = await fetch(full(path) + '?v=1.14.0-ff725bf18b', { cache: 'reload', integrity });
+      const r = await fetch(full(path) + '?v=1.14.1-d28a376733', { cache: 'reload', integrity });
       if (!r.ok) throw new Error(path);
       await cache.put(full(path), r);
     }));

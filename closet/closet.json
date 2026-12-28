@@ -1,5 +1,5 @@
 {
- "rev": "e7191b13bfef",
+ "rev": "c3898c2404e7",
  "data": {
   "items": [
    [
@@ -120,7 +120,8 @@
      "size": "",
      "type": "Tops",
      "typeOk": true,
-     "checked": 1798241000000
+     "checked": 1798241000000,
+     "group": "slubtee"
     }
    ],
    [
@@ -968,7 +969,8 @@
        "id": "30702579417160",
        "l": "2XL"
       }
-     ]
+     ],
+     "group": "crewtee"
     }
    ],
    [
@@ -1331,7 +1333,8 @@
      "size": "",
      "type": "Bottoms",
      "typeOk": true,
-     "checked": 1798241000000
+     "checked": 1798241000000,
+     "group": "fordchino"
     }
    ],
    [
@@ -3104,6 +3107,243 @@
       }
      ]
     }
+   ],
+   [
+    "c6-tc-navy",
+    {
+     "added": 1798243800002,
+     "brand": "True Classic",
+     "color": "Navy",
+     "group": "crewtee",
+     "link": "https://trueclassictees.com/products/navy-crew-neck-tee",
+     "name": "Classic Crew Neck Tee in Navy",
+     "photo": "f84c2037062e6a315146fa9c33322a4b",
+     "price": 29.99,
+     "size": "",
+     "type": "Tops",
+     "typeOk": true,
+     "variants": [
+      {
+       "id": "29276034170952",
+       "l": "S"
+      },
+      {
+       "id": "29276034203720",
+       "l": "M"
+      },
+      {
+       "id": "29276034236488",
+       "l": "L"
+      },
+      {
+       "id": "29276034269256",
+       "l": "XL"
+      },
+      {
+       "id": "29276034302024",
+       "l": "2XL"
+      },
+      {
+       "id": "39305791144008",
+       "l": "3XL"
+      },
+      {
+       "id": "40033730396232",
+       "l": "4XL"
+      }
+     ],
+     "checked": 1798429700000
+    }
+   ],
+   [
+    "c6-tc-black",
+    {
+     "added": 1798243800001,
+     "brand": "True Classic",
+     "color": "Black",
+     "group": "crewtee",
+     "link": "https://trueclassictees.com/products/black-crew-neck-tee",
+     "name": "Classic Crew Neck Tee in Black",
+     "photo": "44dc98976429dd8b4c1800388d31d6d9",
+     "price": 29.99,
+     "size": "",
+     "type": "Tops",
+     "typeOk": true,
+     "variants": [
+      {
+       "id": "29275989049416",
+       "l": "S"
+      },
+      {
+       "id": "29275989082184",
+       "l": "M"
+      },
+      {
+       "id": "29275989114952",
+       "l": "L"
+      },
+      {
+       "id": "29275989147720",
+       "l": "XL"
+      },
+      {
+       "id": "29275989180488",
+       "l": "2XL"
+      },
+      {
+       "id": "39305790619720",
+       "l": "3XL"
+      },
+      {
+       "id": "40033469005896",
+       "l": "4XL",
+       "a": 0
+      }
+     ],
+     "checked": 1798429700000
+    }
+   ],
+   [
+    "c6-tc-green",
+    {
+     "added": 1798243800000,
+     "brand": "True Classic",
+     "color": "Olive",
+     "group": "crewtee",
+     "link": "https://trueclassictees.com/products/military-green-crew-neck-tee",
+     "name": "Classic Crew Neck Tee in Military Green",
+     "photo": "0f35466a4b65d62c22a30dfbe74118c0",
+     "price": 29.99,
+     "size": "",
+     "type": "Tops",
+     "typeOk": true,
+     "variants": [
+      {
+       "id": "29276131688520",
+       "l": "S"
+      },
+      {
+       "id": "29276131721288",
+       "l": "M"
+      },
+      {
+       "id": "29276131754056",
+       "l": "L"
+      },
+      {
+       "id": "29276131786824",
+       "l": "XL"
+      },
+      {
+       "id": "29276131852360",
+       "l": "2XL"
+      },
+      {
+       "id": "39305790980168",
+       "l": "3XL"
+      },
+      {
+       "id": "40125768728648",
+       "l": "4XL"
+      }
+     ],
+     "checked": 1798429700000
+    }
+   ],
+   [
+    "c6-tc-white",
+    {
+     "added": 1798243799999,
+     "brand": "True Classic",
+     "color": "White",
+     "group": "crewtee",
+     "link": "https://trueclassictees.com/products/white-crew-neck-tee",
+     "name": "Classic Crew Neck Tee in White",
+     "photo": "8ebf6e3cd8a26cd750a0624ec1a8841e",
+     "price": 29.99,
+     "size": "",
+     "type": "Tops",
+     "typeOk": true,
+     "variants": [
+      {
+       "id": "29275946844232",
+       "l": "S"
+      },
+      {
+       "id": "29275946877000",
+       "l": "M"
+      },
+      {
+       "id": "29275946909768",
+       "l": "L"
+      },
+      {
+       "id": "29275946942536",
+       "l": "XL"
+      },
+      {
+       "id": "29275946975304",
+       "l": "2XL"
+      },
+      {
+       "id": "39305792979016",
+       "l": "3XL"
+      },
+      {
+       "id": "40034115190856",
+       "l": "4XL"
+      }
+     ],
+     "checked": 1798429700000
+    }
+   ],
+   [
+    "c6-bm-black",
+    {
+     "added": 1798241199999,
+     "brand": "Buck Mason",
+     "color": "Black",
+     "group": "slubtee",
+     "link": "https://www.buckmason.com/products/black-slub-classic-tee",
+     "name": "Slub Classic Tee in Black",
+     "photo": "8bf61d29f52f12d8b0f7f391cd8131c4",
+     "price": 48,
+     "size": "",
+     "type": "Tops",
+     "typeOk": true
+    }
+   ],
+   [
+    "c6-bm-midnight",
+    {
+     "added": 1798241199998,
+     "brand": "Buck Mason",
+     "color": "Navy",
+     "group": "slubtee",
+     "link": "https://www.buckmason.com/products/midnight-slub-classic-tee",
+     "name": "Slub Classic Tee in Midnight",
+     "photo": "ebca2b5e78d626f5731073b7574fd1b6",
+     "price": 48,
+     "size": "",
+     "type": "Tops",
+     "typeOk": true
+    }
+   ],
+   [
+    "c6-bm-colling",
+    {
+     "added": 1798242499999,
+     "brand": "Buck Mason",
+     "color": "Cream",
+     "group": "fordchino",
+     "link": "https://www.buckmason.com/products/collingwood-paperback-twill-ford-standard-chino",
+     "name": "Ford Standard Chino in Collingwood",
+     "photo": "63fbe3f314d3ae1b5a9046dac6952d7d",
+     "price": 168,
+     "size": "",
+     "type": "Bottoms",
+     "typeOk": true
+    }
    ]
   ],
   "subs": [
@@ -3168,7 +3408,14 @@
       "c4-quoddy",
       "c4-linenpant",
       "c4-linjacket",
-      "c4-retrosock"
+      "c4-retrosock",
+      "c6-tc-navy",
+      "c6-tc-black",
+      "c6-tc-green",
+      "c6-tc-white",
+      "c6-bm-black",
+      "c6-bm-midnight",
+      "c6-bm-colling"
      ],
      "added": 1798240000002
     }
@@ -4654,6 +4901,13 @@
   "5af2efac9d05520a6eee9c4e88a7a306": "closet/photos/5af2efac9d05520a6eee9c4e88a7a306.webp",
   "cb2b5794b9b0db0971dca67a1c453bb9": "closet/photos/cb2b5794b9b0db0971dca67a1c453bb9.webp",
   "209b3166aed958f5de38854029e4a08d": "closet/photos/209b3166aed958f5de38854029e4a08d.webp",
-  "10612fb3824c6d62dadf188517e152ce": "closet/photos/10612fb3824c6d62dadf188517e152ce.webp"
+  "10612fb3824c6d62dadf188517e152ce": "closet/photos/10612fb3824c6d62dadf188517e152ce.webp",
+  "f84c2037062e6a315146fa9c33322a4b": "closet/photos/f84c2037062e6a315146fa9c33322a4b.webp",
+  "44dc98976429dd8b4c1800388d31d6d9": "closet/photos/44dc98976429dd8b4c1800388d31d6d9.webp",
+  "0f35466a4b65d62c22a30dfbe74118c0": "closet/photos/0f35466a4b65d62c22a30dfbe74118c0.webp",
+  "8ebf6e3cd8a26cd750a0624ec1a8841e": "closet/photos/8ebf6e3cd8a26cd750a0624ec1a8841e.webp",
+  "8bf61d29f52f12d8b0f7f391cd8131c4": "closet/photos/8bf61d29f52f12d8b0f7f391cd8131c4.webp",
+  "ebca2b5e78d626f5731073b7574fd1b6": "closet/photos/ebca2b5e78d626f5731073b7574fd1b6.webp",
+  "63fbe3f314d3ae1b5a9046dac6952d7d": "closet/photos/63fbe3f314d3ae1b5a9046dac6952d7d.webp"
  }
 }

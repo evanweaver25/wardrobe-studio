@@ -16,7 +16,7 @@ const FILES = {
   "app/icons/maskable-512.png": "sha256-XLXhF2e5fTN8dnZCe1zXpsk1qwkjiYUZIIjWpAjkUHk=",
   "app/ort-wasm-simd-threaded.mjs": "sha256-MN2FHZwAYilAUA9x3dL/iCDFy2UnCBYIAXW5WHBThag=",
   "app/ort.mjs": "sha256-5TOS6l8OZUrPGGbBZWSzQGYe1dI49pLDwr1AuUD5JKI=",
-  "app/platform.js": "sha256-cx/uduxkLzwYJaTLonyHZ4Pe4OR36knSi3kWUD8F7tI=",
+  "app/platform.js": "sha256-O92KFAjCudN4cdsxTlHNvHFAqCj/0x9eP5aq5gEmj+I=",
   "board.js": "sha256-HT82xCgIhJ7GB8GEQWO2NvQbUI/5v+GHCGFzkfYqpbs=",
   "cart.js": "sha256-e/OubRj0EeYU9BRrPTQlD8dvLF+I0SxknnzPgjjuHRU=",
   "closet/closet.json": "sha256-TaHAuu/UWT3hHnVBD8Tm7tBrOtJZauYqkzMrVplCNaE=",
@@ -96,7 +96,7 @@ const FILES = {
   "closet/photos/f831c0f097882c6088c5eba392e4c43c.webp": "sha256-6eDf7jq2hj0Pap8C6OLtvXAVjvEwgwCb9RrKd+OIBeM=",
   "closet/photos/f9de1a477b86c5c051924ec87510d4df.webp": "sha256-MG48bl3z1VhRS1djrM88hlJH6T+4ub2/FwpfnP1S5mo=",
   "cutout.onnx": "sha256-MJyEaSWN2nQnk9zg6+qObdOTF0+Jk0cz7MixTHb03dg=",
-  "index.html": "sha256-yI9kf+MhAbA1J7lUC0h4Yj/Q5us3aSMf7Aoh/zShHO0=",
+  "index.html": "sha256-/LXHQ0oQRVecNoDuK0htpGLeXsHzf+QUqWbW/FubTqA=",
   "invoice.js": "sha256-Bw/wJ3MBIVxiwj0OldK5MLWpSySB/5SCMPZLx9ysH+E=",
   "link.js": "sha256-+YjVZJvS1GclhIPItPYErwIqCVgSuUKjc763HZnR0iw=",
   "lookbook.js": "sha256-EbP5PcuJHlkXjApUrdtHFxwoFp3U6NQ9YztNKsRYTaU=",
@@ -108,7 +108,7 @@ const FILES = {
   "vision.js": "sha256-9jimoOD1h/HXAPtib81d9ctsi5BbPbrnX8a8Hdt8Nak="
 };
 const PREFIX = 'wardrobe-studio-app-',
-  CACHE = PREFIX + '1.10.0-9307c127f8',
+  CACHE = PREFIX + '1.10.1-86b1ebe0b8',
   full = path => new URL(path, self.registration.scope).href,
   LIST = full('__files');
 
@@ -120,7 +120,7 @@ self.addEventListener('install', e => e.waitUntil((async () => {
   try {
     await Promise.all(Object.entries(FILES).map(async ([path, integrity]) => {
       for (const [c, list] of old) if (list[path] === integrity) { const r = await c.match(full(path)); if (r) return cache.put(full(path), r); }
-      const r = await fetch(full(path) + '?v=1.10.0-9307c127f8', { cache: 'reload', integrity });
+      const r = await fetch(full(path) + '?v=1.10.1-86b1ebe0b8', { cache: 'reload', integrity });
       if (!r.ok) throw new Error(path);
       await cache.put(full(path), r);
     }));

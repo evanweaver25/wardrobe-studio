@@ -83,3 +83,7 @@ Run `node personal/build.mjs 1.1.1` to release a new version. After changing a s
 - `sample.mjs`: the sample collection, with real store links and made-up history.
 
 It borrows the photo tools from `studio/` and the storage from `personal/`, under its own name. Run `node collection/build.mjs 1.0.1` to release a new version, and build it too after changing a shared file.
+
+## Cellar book
+
+Wine and whisky cellar, at `/cellar-book/`. Sources are in `cellar/`; build with `node cellar/build.mjs`. Everything is stored on the device, with backup and restore in Settings.

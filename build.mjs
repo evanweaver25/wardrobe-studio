@@ -18,7 +18,7 @@ function swap(text, from, to) {
 }
 
 mkdirSync(OUT, { recursive: true });
-const APART = ['my-closet', 'my-collection']; // the two personal apps, built by personal/build.mjs and collection/build.mjs. They are not part of this one
+const APART = ['my-closet', 'my-collection', 'cellar-book']; // the other apps, each with its own build script. They are not part of this one
 for (const f of readdirSync(OUT)) if (!APART.includes(f)) rmSync(join(OUT, f), { recursive: true, force: true });
 cpSync('studio', OUT, { recursive: true });
 cpSync('app', join(OUT, 'app'), { recursive: true });

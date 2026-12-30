@@ -1,0 +1,7 @@
+@font-face{font-family:Jost;font-weight:300;font-display:swap;src:url(fonts/jost-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:400;font-display:swap;src:url(fonts/jost-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(fonts/jost-latin-500-normal.woff2) format("woff2")}
+body{height:100dvh;padding-top:env(safe-area-inset-top,0px)}
+nav{grid-template-columns:repeat(6,1fr)}nav button{font-size:13px}
+#upBar{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#0d1b3e;color:#fff;padding:8px 20px}#upBar[hidden]{display:none}
+#upBar button{min-height:40px;padding:0 14px;border:1px solid #fff;background:#fff;color:#0d1b3e;font-weight:500;white-space:nowrap}

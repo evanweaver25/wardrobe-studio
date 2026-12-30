@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cellar book</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cellar"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="device.css">
+</head>
+<body>
+<div id="upBar" role="status" hidden><span id="upSay">New version ready</span><button type="button" id="appUpdate">Update now</button></div>
+<main id="page"></main>
+<div id="toast" role="status" hidden></div>
+<nav aria-label="Main" id="nav"></nav>
+<dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+<input type="file" id="bkFile" accept=".json,application/json" hidden>
+<script src="device.js"></script>
+<script src="regions.js"></script>
+<script src="styles.js"></script>
+<script src="places.js"></script>
+<script src="draw.js"></script>
+<script src="map.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
